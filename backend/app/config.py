@@ -1,0 +1,44 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings
+
+
+def _find_env_file() -> str:
+    config_dir = Path(__file__).resolve().parent
+    backend_dir = config_dir.parent
+    project_root = backend_dir.parent
+    for path in [project_root / ".env", backend_dir / ".env", config_dir / ".env"]:
+        if path.is_file():
+            return str(path)
+    return str(project_root / ".env")
+
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = "sqlite+aiosqlite:///./interview_prep.db"
+    SECRET_KEY: str = "dev-secret-key-change-in-production"
+
+    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
+
+    # Code execution sandbox limits
+    EXECUTION_TIMEOUT_MS: int = 3000
+    EXECUTION_MEMORY_MB: int = 64
+    EXECUTION_MAX_OUTPUT_CHARS: int = 20000
+    NODE_PATH: str = "node"
+
+    QUIZ_DEFAULT_COUNT: int = 10
+
+    model_config = {
+        "env_file": _find_env_file(),
+        "env_file_encoding": "utf-8",
+        "extra": "ignore",
+    }
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
+
+
+@lru_cache()
+def get_settings() -> Settings:
+    return Settings()

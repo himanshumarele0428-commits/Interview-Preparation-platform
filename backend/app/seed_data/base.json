@@ -1,0 +1,69 @@
+{
+  "difficulties": [
+    { "slug": "low", "name": "Beginner", "sort_order": 1 },
+    { "slug": "medium", "name": "Intermediate", "sort_order": 2 },
+    { "slug": "high", "name": "Advanced", "sort_order": 3 }
+  ],
+  "technologies": [
+    {
+      "slug": "javascript",
+      "name": "JavaScript",
+      "icon": "FileCode",
+      "color": "#f7df1e",
+      "sort_order": 1,
+      "description": "Core language, closures, async patterns, the event loop, and common coding problems.",
+      "topics": [
+        { "slug": "basics", "name": "Basics & Types" },
+        { "slug": "scope-closures", "name": "Scope & Closures" },
+        { "slug": "functions", "name": "Functions & this" },
+        { "slug": "objects-prototypes", "name": "Objects & Prototypes" },
+        { "slug": "es6", "name": "ES6+ Features" },
+        { "slug": "async", "name": "Promises & Async" },
+        { "slug": "event-loop", "name": "Event Loop" },
+        { "slug": "dom", "name": "DOM & Events" },
+        { "slug": "error-handling", "name": "Error Handling" },
+        { "slug": "performance", "name": "Memory & Performance" }
+      ]
+    },
+    {
+      "slug": "typescript",
+      "name": "TypeScript",
+      "icon": "Braces",
+      "color": "#3178c6",
+      "sort_order": 2,
+      "description": "The type system, generics, advanced types, and configuration.",
+      "topics": [
+        { "slug": "basics", "name": "Primitives & Inference" },
+        { "slug": "types", "name": "Interfaces & Type Aliases" },
+        { "slug": "unions", "name": "Union & Intersection" },
+        { "slug": "generics", "name": "Generics" },
+        { "slug": "narrowing", "name": "Narrowing & Guards" },
+        { "slug": "keyof-typeof", "name": "keyof & typeof" },
+        { "slug": "conditional-types", "name": "Conditional & Mapped Types" },
+        { "slug": "utility-types", "name": "Utility Types" },
+        { "slug": "classes", "name": "Classes & Modifiers" },
+        { "slug": "config", "name": "Modules & tsconfig" }
+      ]
+    },
+    {
+      "slug": "playwright",
+      "name": "Playwright",
+      "icon": "MonitorPlay",
+      "color": "#2ead33",
+      "sort_order": 3,
+      "description": "Browser automation architecture, locators, assertions, and CI-grade testing.",
+      "topics": [
+        { "slug": "architecture", "name": "Architecture" },
+        { "slug": "locators", "name": "Locators" },
+        { "slug": "assertions", "name": "Assertions & Auto-waiting" },
+        { "slug": "fixtures", "name": "Fixtures & Hooks" },
+        { "slug": "configuration", "name": "Configuration & Projects" },
+        { "slug": "authentication", "name": "Authentication & Storage" },
+        { "slug": "network", "name": "Network & Mocking" },
+        { "slug": "tracing", "name": "Screenshots, Video & Trace" },
+        { "slug": "ci", "name": "CI/CD & Parallelism" },
+        { "slug": "patterns", "name": "Page Object & Best Practices" }
+      ]
+    }
+  ]
+}

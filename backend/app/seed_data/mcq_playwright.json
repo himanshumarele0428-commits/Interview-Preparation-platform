@@ -1,0 +1,427 @@
+{
+  "technology": "playwright",
+  "questions": [
+    {
+      "difficulty": "low",
+      "topic_slug": "architecture",
+      "question": "What are the three main objects in Playwright's hierarchy?",
+      "options": [
+        "Browser, BrowserContext, and Page",
+        "Driver, Session, and Window",
+        "Client, Server, and Socket",
+        "Test, Suite, and Runner"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright's core hierarchy is Browser → BrowserContext → Page. A Browser launches an engine; a Context is an isolated session (cookies/storage); a Page is a single tab.",
+      "tags": ["architecture", "browser", "context", "page"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "locators",
+      "question": "Which method returns a locator for an element with a specific role?",
+      "options": [
+        "page.getByRole('button', { name: 'Submit' })",
+        "page.getBySelector('button')",
+        "page.findByRole('button')",
+        "page.queryByRole('button')"
+      ],
+      "correct_index": 0,
+      "explanation": "`page.getByRole()` is the recommended locator for accessible roles. `findByRole` is the Testing Library pattern, not Playwright.",
+      "tags": ["locators", "getByRole"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "assertions",
+      "question": "Which assertion checks that an element is visible on the page?",
+      "options": [
+        "await expect(page.locator('.a')).toBeVisible()",
+        "await expect(page.locator('.a')).toExist()",
+        "await page.locator('.a').isVisible()",
+        "await expect(page).toBeVisible('.a')"
+      ],
+      "correct_index": 0,
+      "explanation": "`expect(locator).toBeVisible()` is the idiomatic Playwright web-first assertion.",
+      "tags": ["assertions", "toBeVisible"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "locators",
+      "question": "What is the difference between `locator` and `locator()`?",
+      "options": [
+        "`page.locator()` creates a locator immediately; `page.locator` is not a method",
+        "`page.locator` is synchronous; `locator()` is async",
+        "There is no difference",
+        "`locator` waits for the element, `locator()` does not"
+      ],
+      "correct_index": 0,
+      "explanation": "`page.locator(selector)` is the factory method that creates a Locator. A bare `page.locator` property is not a method.",
+      "tags": ["locators", "syntax"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "assertions",
+      "question": "What does Playwright's auto-waiting do?",
+      "options": [
+        "Automatically waits for an element to be actionable before interacting with it",
+        "Waits a fixed number of seconds before every action",
+        "Disables timeouts entirely",
+        "Retries failed tests automatically"
+      ],
+      "correct_index": 0,
+      "explanation": "Auto-waiting makes Playwright wait for elements to be visible, enabled, stable, and actionable before clicks/typing/assertions.",
+      "tags": ["auto-waiting", "assertions"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "configuration",
+      "question": "What is the default test-file naming convention for Playwright Test?",
+      "options": [
+        "*.spec.ts or *.test.ts",
+        "*.pw.ts",
+        "*.e2e.js",
+        "*.suite.ts"
+      ],
+      "correct_index": 0,
+      "explanation": "By default, Playwright Test matches files like `*.spec.ts`, `*.test.ts`, or `*-spec.ts`.",
+      "tags": ["configuration", "test files"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "architecture",
+      "question": "What does a BrowserContext provide?",
+      "options": [
+        "An isolated environment with its own cookies and storage state",
+        "A new operating-system process",
+        "A separate physical browser installation",
+        "A shared session across all pages"
+      ],
+      "correct_index": 0,
+      "explanation": "A BrowserContext is an isolated browser session (separate cookies, localStorage, caches) within the same browser instance.",
+      "tags": ["browser context", "isolation"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "tracing",
+      "question": "Which command opens Playwright's trace viewer for a trace file?",
+      "options": [
+        "npx playwright show-trace trace.zip",
+        "npx playwright view trace.zip",
+        "npx playwright trace trace.zip",
+        "npx playwright open trace.zip"
+      ],
+      "correct_index": 0,
+      "explanation": "`npx playwright show-trace <trace.zip>` launches the trace viewer.",
+      "tags": ["trace viewer", "tracing"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "configuration",
+      "question": "Which browsers does Playwright support out of the box?",
+      "options": [
+        "Chromium, Firefox, and WebKit",
+        "Only Chrome",
+        "Chrome, Safari, and Edge",
+        "Firefox and Internet Explorer"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright drives Chromium, Firefox, and WebKit with a single API.",
+      "tags": ["browsers", "cross-browser"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "network",
+      "question": "Which API records and asserts on network requests/responses?",
+      "options": [
+        "page.route() and page.on('request')",
+        "page.network()",
+        "page.fetch()",
+        "page.observe()"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright uses `page.route()` to intercept/mock requests and events like `page.on('request')`/`page.on('response')` to observe traffic.",
+      "tags": ["network", "route", "mocking"]
+    },
+
+    {
+      "difficulty": "medium",
+      "topic_slug": "locators",
+      "question": "Which locator strategy is generally most resilient to DOM changes?",
+      "options": [
+        "Role-based locators (getByRole) with accessible names",
+        "CSS selectors matching nth-child",
+        "Absolute XPath paths",
+        "Stable auto-generated IDs"
+      ],
+      "correct_index": 0,
+      "explanation": "Role-based locators model how users and assistive tech perceive the UI, making them less brittle than structural selectors like XPath or nth-child.",
+      "tags": ["locators", "getByRole", "best practices"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "locators",
+      "question": "When should you use XPath over CSS selectors in Playwright?",
+      "options": [
+        "When you need to locate by text or traverse to a parent/ancestor",
+        "Always, because it is faster",
+        "Only for class-based selection",
+        "XPath is not supported in Playwright"
+      ],
+      "correct_index": 0,
+      "explanation": "XPath is useful for text-based queries and ancestor traversal that CSS cannot express, but prefer CSS/role locators for readability and speed.",
+      "tags": ["xpath", "css", "locators"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "fixtures",
+      "question": "What is a Playwright fixture?",
+      "options": [
+        "A reusable setup/teardown value or object provided to tests, extendable via test.extend()",
+        "A CSS selector for test data",
+        "A fixed browser version",
+        "A screenshot of a passing test"
+      ],
+      "correct_index": 0,
+      "explanation": "Fixtures are dependency-injected values (like `page`, or custom ones) with setup/teardown, extended with `test.extend()`.",
+      "tags": ["fixtures", "test.extend"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "fixtures",
+      "question": "What is the difference between `beforeEach` and a fixture's setup?",
+      "options": [
+        "Fixtures can be scoped and reused across tests with automatic teardown; beforeEach runs before every test in a file/describe",
+        "They are identical",
+        "Fixtures only run once globally",
+        "beforeEach cannot be async"
+      ],
+      "correct_index": 0,
+      "explanation": "Fixtures provide lazy, scoped, reusable setup/teardown. `beforeEach` is a hook that runs before each test but lacks the same scoping/reuse.",
+      "tags": ["fixtures", "beforeEach", "hooks"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "authentication",
+      "question": "What is storage state in Playwright?",
+      "options": [
+        "A serialized snapshot of cookies and localStorage that can restore an authenticated session",
+        "The browser's disk cache",
+        "A list of running contexts",
+        "The trace file"
+      ],
+      "correct_index": 0,
+      "explanation": "Storage state captures cookies + localStorage; it's saved/loaded via `context.storageState()` and `storageState` option to skip login.",
+      "tags": ["storage state", "authentication"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "network",
+      "question": "How do you mock an API response so a request never reaches the server?",
+      "options": [
+        "page.route('**/api/**', route => route.fulfill({ json: {...} }))",
+        "page.mock('**/api/**')",
+        "page.intercept('**/api/**')",
+        "page.stub('**/api/**')"
+      ],
+      "correct_index": 0,
+      "explanation": "`page.route()` with `route.fulfill()` intercepts and fulfills requests without hitting the network.",
+      "tags": ["mocking", "route", "network"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "patterns",
+      "question": "What is the Page Object Model (POM)?",
+      "options": [
+        "A pattern that encapsulates page structure and actions into reusable classes",
+        "A model of the DOM tree",
+        "A JSON schema for pages",
+        "A browser storage format"
+      ],
+      "correct_index": 0,
+      "explanation": "POM centralizes locators and interactions for a page in a class, making tests concise and resilient to UI changes.",
+      "tags": ["page object model", "patterns"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "ci",
+      "question": "Why is test isolation important?",
+      "options": [
+        "Each test gets a fresh context/page so state doesn't leak between tests",
+        "It makes tests run on separate machines",
+        "It disables parallel execution",
+        "It speeds up compilation"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright creates a fresh context per test, isolating cookies/storage/state and preventing cross-test contamination.",
+      "tags": ["test isolation", "best practices"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "configuration",
+      "question": "What does a Playwright `project` define?",
+      "options": [
+        "A logical group of tests run with specific browsers/devices/settings",
+        "A directory of source files",
+        "A single test case",
+        "A CI pipeline"
+      ],
+      "correct_index": 0,
+      "explanation": "Projects in `playwright.config.ts` let you run the same tests across different browsers, devices, or with different options.",
+      "tags": ["projects", "configuration"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "assertions",
+      "question": "What does `expect(locator).toHaveText('Hello')` do differently than reading `.textContent()`?",
+      "options": [
+        "It auto-waits and retries until the text matches or times out",
+        "It returns the text immediately",
+        "It throws without retrying",
+        "It waits exactly one second"
+      ],
+      "correct_index": 0,
+      "explanation": "Web-first assertions poll and retry until the condition is met (or timeout), unlike immediate property reads.",
+      "tags": ["assertions", "toHaveText", "auto-waiting"]
+    },
+
+    {
+      "difficulty": "high",
+      "topic_slug": "architecture",
+      "question": "How does Playwright's client-server architecture work?",
+      "options": [
+        "The Node test runner communicates with a driver that controls browsers over a protocol",
+        "The browser executes tests directly in JavaScript",
+        "Tests are compiled to WebAssembly",
+        "Playwright uses a single embedded process"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright separates the client (Node), the driver, and browser processes, communicating over a WebSocket/pipe protocol.",
+      "tags": ["architecture", "driver", "protocol"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "locators",
+      "question": "What does `locator.filter({ hasText: 'X' })` do?",
+      "options": [
+        "Narrows a locator to elements containing the given text",
+        "Removes elements containing the text",
+        "Finds text X in the whole page",
+        "Replaces the locator with text X"
+      ],
+      "correct_index": 0,
+      "explanation": "`.filter({ hasText })` further narrows an existing locator to matching elements that contain the specified text.",
+      "tags": ["locators", "filter", "hasText"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "network",
+      "question": "What is the difference between `page.route` and `page.on('request')`?",
+      "options": [
+        "route can intercept and modify/fulfill requests; on('request') only observes them",
+        "on('request') can modify requests; route only observes",
+        "They are aliases",
+        "route works only for GET requests"
+      ],
+      "correct_index": 0,
+      "explanation": "`page.route()` lets you intercept, continue, abort, or fulfill requests. `page.on('request')` is passive observation.",
+      "tags": ["route", "request events", "network"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "fixtures",
+      "question": "How do worker-scoped fixtures differ from test-scoped fixtures?",
+      "options": [
+        "Worker-scoped fixtures are set up once per worker and shared across tests in that worker",
+        "Worker-scoped fixtures run before every test",
+        "They are identical",
+        "Worker-scoped fixtures cannot be async"
+      ],
+      "correct_index": 0,
+      "explanation": "Fixtures declared with `{ scope: 'worker' }` are created once per worker process, improving efficiency for expensive setup.",
+      "tags": ["fixtures", "worker scope", "test.extend"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "ci",
+      "question": "What is a common cause of flaky tests in browser automation?",
+      "options": [
+        "Relying on fixed sleeps instead of auto-waiting for element state",
+        "Using web-first assertions",
+        "Using role-based locators",
+        "Running tests in isolation"
+      ],
+      "correct_index": 0,
+      "explanation": "Fixed `sleep` timings are a classic flakiness source. Prefer auto-waiting assertions and locators that wait for stable state.",
+      "tags": ["flaky tests", "best practices", "auto-waiting"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "ci",
+      "question": "How does Playwright achieve parallel test execution?",
+      "options": [
+        "It runs test files across multiple worker processes (one browser context per test)",
+        "It runs every test in a single thread",
+        "It requires external parallelism plugins",
+        "It only parallelizes across browsers"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright's runner distributes test files across configurable worker processes, each with isolated contexts.",
+      "tags": ["parallel execution", "workers", "ci"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "tracing",
+      "question": "What does a Playwright trace include?",
+      "options": [
+        "Screenshots, DOM snapshots, network activity, console logs, and actions",
+        "Only the test's console output",
+        "Only screenshots",
+        "Only network requests"
+      ],
+      "correct_index": 0,
+      "explanation": "Traces capture a rich, replayable record of screenshots, DOM snapshots, network, console, and actions for debugging.",
+      "tags": ["trace viewer", "tracing"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "authentication",
+      "question": "What is the recommended way to handle multi-user authentication in Playwright?",
+      "options": [
+        "Save storage state per user and load it in separate projects/fixtures",
+        "Share a single login token across all tests",
+        "Re-login before every assertion",
+        "Disable authentication in tests"
+      ],
+      "correct_index": 0,
+      "explanation": "Capturing and loading per-user storage state isolates authenticated sessions and avoids repeated logins.",
+      "tags": ["authentication", "storage state", "projects"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "patterns",
+      "question": "Why is it preferable to use `locator` chaining over deep CSS selectors?",
+      "options": [
+        "Chaining is more readable, maintainable, and can combine strategies (role + filter)",
+        "Deep CSS is always faster",
+        "Chaining bypasses auto-waiting",
+        "There is no difference"
+      ],
+      "correct_index": 0,
+      "explanation": "Chained locators compose readable, resilient selectors and let you mix strategies; deep selectors are brittle.",
+      "tags": ["locators", "chaining", "best practices"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "ci",
+      "question": "What is `retries` used for in Playwright config?",
+      "options": [
+        "Re-running failed tests up to N times to tolerate flakiness",
+        "Retrying network requests",
+        "Running tests in a loop forever",
+        "Retrying locator creation"
+      ],
+      "correct_index": 0,
+      "explanation": "`retries` re-runs failed tests, useful in CI to absorb transient failures while keeping visibility via trace-on-retry.",
+      "tags": ["retries", "configuration", "ci"]
+    }
+  ]
+}

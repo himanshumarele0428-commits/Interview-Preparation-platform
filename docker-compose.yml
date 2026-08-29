@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: interview-prep-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./interview_prep.db
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key-change-in-production}
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+      - EXECUTION_TIMEOUT_MS=${EXECUTION_TIMEOUT_MS:-3000}
+      - EXECUTION_MEMORY_MB=${EXECUTION_MEMORY_MB:-64}
+      - NODE_PATH=node
+      - QUIZ_DEFAULT_COUNT=${QUIZ_DEFAULT_COUNT:-10}
+    volumes:
+      - ./backend/interview_prep.db:/app/interview_prep.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: interview-prep-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

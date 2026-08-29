@@ -1,0 +1,357 @@
+{
+  "technology": "javascript",
+  "questions": [
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "question": "Which keyword declares a block-scoped variable that cannot be reassigned?",
+      "options": ["var", "let", "const", "static"],
+      "correct_index": 2,
+      "explanation": "`const` declares a block-scoped binding that cannot be reassigned. `let` is block-scoped but reassignable; `var` is function-scoped; `static` is not a variable declaration keyword.",
+      "tags": ["const", "let", "scope"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "question": "What is the result of `typeof null` in JavaScript?",
+      "options": ["'null'", "'object'", "'undefined'", "'boolean'"],
+      "correct_index": 1,
+      "explanation": "`typeof null` returns `'object'`. This is a long-standing language quirk; `null` is a primitive but is reported as an object by `typeof`.",
+      "tags": ["typeof", "null", "primitives"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "question": "Which of these is NOT a primitive type in JavaScript?",
+      "options": ["string", "symbol", "bigint", "array"],
+      "correct_index": 3,
+      "explanation": "Arrays are objects, not primitives. The primitives are string, number, boolean, null, undefined, symbol, and bigint.",
+      "tags": ["primitives", "types"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "question": "What does `Boolean('false')` evaluate to?",
+      "options": ["false", "true", "undefined", "throws an error"],
+      "correct_index": 1,
+      "explanation": "Any non-empty string is truthy, so `Boolean('false')` is `true`. Only empty strings are falsy.",
+      "tags": ["boolean", "truthy", "coercion"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "functions",
+      "question": "How do you define a function that returns the sum of its two arguments?",
+      "options": [
+        "function add(a, b) { return a + b; }",
+        "function add[a, b] { return a + b; }",
+        "func add(a, b) => a + b",
+        "def add(a, b) { return a + b; }"
+      ],
+      "correct_index": 0,
+      "explanation": "`function add(a, b) { return a + b; }` is the correct function declaration syntax.",
+      "tags": ["functions", "syntax"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "es6",
+      "question": "What is the arrow-function equivalent of `function (x) { return x * 2; }`?",
+      "options": ["x => x * 2", "x -> x * 2", "(x) : x * 2", "x => return x * 2"],
+      "correct_index": 0,
+      "explanation": "`x => x * 2` is the concise arrow-function body with an implicit return.",
+      "tags": ["arrow functions", "es6"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "es6",
+      "question": "Which operator spreads the elements of an array into individual arguments?",
+      "options": ["...", "++", "=>", "??"],
+      "correct_index": 0,
+      "explanation": "The spread operator `...` expands an iterable (like an array) into individual elements.",
+      "tags": ["spread", "es6"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "objects-prototypes",
+      "question": "How do you access the property `name` of an object `user`?",
+      "options": ["user.name", "user->name", "user:name", "user::name"],
+      "correct_index": 0,
+      "explanation": "Dot notation `user.name` accesses the `name` property. `user['name']` (bracket notation) is also valid.",
+      "tags": ["objects", "properties"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "dom",
+      "question": "Which method selects the first element matching a CSS selector?",
+      "options": [
+        "document.querySelector('#id')",
+        "document.getElementBySelector('#id')",
+        "document.querySelectorAll('#id')[0]",
+        "document.select('#id')"
+      ],
+      "correct_index": 0,
+      "explanation": "`document.querySelector()` returns the first matching element. `querySelectorAll` returns a NodeList, and there is no `getElementBySelector` or `select` method.",
+      "tags": ["dom", "querySelector"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "error-handling",
+      "question": "Which block is used to handle exceptions in JavaScript?",
+      "options": ["try/catch", "begin/rescue", "do/catch", "try/except"],
+      "correct_index": 0,
+      "explanation": "JavaScript uses `try { ... } catch (e) { ... }` for exception handling.",
+      "tags": ["error handling", "try/catch"]
+    },
+
+    {
+      "difficulty": "medium",
+      "topic_slug": "scope-closures",
+      "question": "What does the following log?\n\n```js\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\n```",
+      "options": ["0 1 2", "3 3 3", "undefined undefined undefined", "2 2 2"],
+      "correct_index": 1,
+      "explanation": "`var` is function-scoped, so all three callbacks share the same `i`. By the time they run, the loop has finished and `i` is 3, printing `3 3 3`.",
+      "tags": ["var", "closures", "event loop", "setTimeout"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "scope-closures",
+      "question": "What is a closure?",
+      "options": [
+        "A function that has access to its outer function's scope even after the outer function has returned",
+        "A function that has no name",
+        "A function that returns another function only once",
+        "A block of code that catches errors"
+      ],
+      "correct_index": 0,
+      "explanation": "A closure is a function bundled with its lexical scope, so it can access outer variables even after the outer function returns.",
+      "tags": ["closures", "scope"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "functions",
+      "question": "What is the value of `this` inside a regular function called as `obj.method()`?",
+      "options": ["obj", "window", "undefined", "the method itself"],
+      "correct_index": 0,
+      "explanation": "In a regular function invoked as `obj.method()`, `this` refers to the object the method was called on (`obj`).",
+      "tags": ["this", "methods"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "functions",
+      "question": "Which method permanently binds `this` to a specific value when a function is called?",
+      "options": ["bind", "call", "apply", "attach"],
+      "correct_index": 0,
+      "explanation": "`bind` returns a new function with `this` permanently set. `call` and `apply` invoke immediately; there is no `attach`.",
+      "tags": ["bind", "call", "apply", "this"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "async",
+      "question": "What does a `Promise` represent?",
+      "options": [
+        "The eventual completion (or failure) of an asynchronous operation",
+        "A synchronous callback queue",
+        "A blocking thread",
+        "An immediately-resolved value"
+      ],
+      "correct_index": 0,
+      "explanation": "A Promise is an object representing the eventual completion or failure of an async operation and its resulting value.",
+      "tags": ["promises", "async"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "async",
+      "question": "What is the output of `await Promise.resolve(5)` inside an async function?",
+      "options": ["5", "Promise { 5 }", "undefined", "throws an error"],
+      "correct_index": 0,
+      "explanation": "`await` unwraps a resolved promise to its value, so the expression evaluates to `5`.",
+      "tags": ["async/await", "promises"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "event-loop",
+      "question": "What is a microtask in the event loop?",
+      "options": [
+        "A task executed after the current task, before the next macrotask",
+        "A task that runs only in workers",
+        "A low-priority task delayed by a timer",
+        "A task that blocks the main thread indefinitely"
+      ],
+      "correct_index": 0,
+      "explanation": "Microtasks (e.g., Promise callbacks, queueMicrotask) run after the current task completes and before the next macrotask (timer, I/O).",
+      "tags": ["event loop", "microtasks"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "dom",
+      "question": "What is event delegation?",
+      "options": [
+        "Attaching a single listener to an ancestor and detecting events from descendants",
+        "Attaching a listener to every child element",
+        "Stopping an event from bubbling",
+        "Delegating events to a web worker"
+      ],
+      "correct_index": 0,
+      "explanation": "Event delegation attaches one listener to a parent and uses event bubbling to handle events from children, which is efficient for dynamic lists.",
+      "tags": ["events", "event delegation"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "performance",
+      "question": "What is the purpose of debouncing a function?",
+      "options": [
+        "Delay execution until after a pause in rapid calls",
+        "Run the function at most once per interval",
+        "Run the function as fast as possible",
+        "Cache the function result"
+      ],
+      "correct_index": 0,
+      "explanation": "Debouncing delays a function until calls have paused for a given period. Throttling (option 2) limits to once per interval.",
+      "tags": ["debounce", "performance"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "objects-prototypes",
+      "question": "What is the difference between `Object.freeze` and `Object.seal`?",
+      "options": [
+        "freeze prevents adding/removing AND changing properties; seal prevents adding/removing but allows changing existing values",
+        "seal prevents changing values; freeze only prevents adding",
+        "They are identical",
+        "freeze prevents changing values; seal prevents only deletion"
+      ],
+      "correct_index": 0,
+      "explanation": "`Object.freeze` makes an object immutable (no add/remove/change). `Object.seal` prevents adding/removing properties but existing properties remain writable.",
+      "tags": ["Object.freeze", "Object.seal", "objects"]
+    },
+
+    {
+      "difficulty": "high",
+      "topic_slug": "scope-closures",
+      "question": "Given `let f = (function () { let x = 1; return () => ++x; })();`, what do `f(); f();` return?",
+      "options": ["1 then 2", "2 then 3", "1 then 1", "2 then 2"],
+      "correct_index": 1,
+      "explanation": "The IIFE returns a closure over `x`. Each call increments and returns it: first `2`, then `3`.",
+      "tags": ["closures", "iife", "lexical scope"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "event-loop",
+      "question": "What is the order of output?\n\n```js\nconsole.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');\n```",
+      "options": ["A D C B", "A C D B", "A B C D", "A D B C"],
+      "correct_index": 0,
+      "explanation": "Synchronous logs (`A`, `D`) run first, then microtasks (`C`), then macrotasks (`B`).",
+      "tags": ["event loop", "microtasks", "macrotasks", "promises"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "functions",
+      "question": "How do `call` and `apply` differ?",
+      "options": [
+        "call takes arguments individually; apply takes an array of arguments",
+        "apply takes arguments individually; call takes an array",
+        "They differ only in the value of `this`",
+        "They are aliases with no difference"
+      ],
+      "correct_index": 0,
+      "explanation": "`fn.call(thisArg, a, b, c)` passes args individually; `fn.apply(thisArg, [a, b, c])` passes them as an array.",
+      "tags": ["call", "apply", "this"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "objects-prototypes",
+      "question": "How does prototypal inheritance work in JavaScript?",
+      "options": [
+        "Objects delegate property lookups to their prototype chain until a property is found",
+        "Classes copy all members to child classes",
+        "Objects share state by reference via a single global prototype",
+        "Inheritance uses interfaces only"
+      ],
+      "correct_index": 0,
+      "explanation": "JavaScript uses prototype delegation: if a property isn't found on an object, the engine walks the `[[Prototype]]` chain.",
+      "tags": ["prototype", "inheritance"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "async",
+      "question": "What is the difference between `Promise.all` and `Promise.allSettled`?",
+      "options": [
+        "all rejects on the first rejection; allSettled always resolves with every outcome",
+        "allSettled rejects on the first rejection; all resolves with successes only",
+        "all runs promises sequentially; allSettled runs them in parallel",
+        "They are identical except for return type"
+      ],
+      "correct_index": 0,
+      "explanation": "`Promise.all` short-circuits and rejects on the first rejection. `Promise.allSettled` resolves after all promises settle, giving each result's status.",
+      "tags": ["Promise.all", "Promise.allSettled", "async"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "event-loop",
+      "question": "What distinguishes a macrotask from a microtask?",
+      "options": [
+        "Microtasks run to completion after each task before the next macrotask; macrotasks are scheduled by timers/I/O",
+        "Macrotasks always run before microtasks",
+        "Microtasks are network requests only",
+        "There is no practical difference"
+      ],
+      "correct_index": 0,
+      "explanation": "After each macrotask, the event loop drains the entire microtask queue before dequeuing the next macrotask.",
+      "tags": ["event loop", "microtasks", "macrotasks"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "performance",
+      "question": "What is a likely cause of a memory leak in a long-running SPA?",
+      "options": [
+        "Event listeners or intervals that are never removed when components unmount",
+        "Using `const` instead of `let`",
+        "Calling `console.log` frequently",
+        "Using arrow functions"
+      ],
+      "correct_index": 0,
+      "explanation": "Unremoved event listeners, intervals, or retained references keep objects alive and prevent garbage collection, causing leaks.",
+      "tags": ["memory leak", "performance", "garbage collection"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "es6",
+      "question": "How do ES modules differ from CommonJS modules?",
+      "options": [
+        "ES modules use static `import`/`export` and are hoisted; CommonJS uses runtime `require`/`module.exports`",
+        "ES modules use `require`; CommonJS uses `import`",
+        "They are identical",
+        "ES modules are synchronous only"
+      ],
+      "correct_index": 0,
+      "explanation": "ES modules are statically analyzable and use `import`/`export`; CommonJS resolves dependencies at runtime via `require`.",
+      "tags": ["modules", "es6", "commonjs"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "async",
+      "question": "What does `Promise.race` do?",
+      "options": [
+        "Settles as soon as any input promise settles, with that promise's value/reason",
+        "Waits for all promises and returns an array",
+        "Runs promises sequentially",
+        "Returns only resolved promises, ignoring rejections"
+      ],
+      "correct_index": 0,
+      "explanation": "`Promise.race` settles with the outcome of the first promise to settle (resolve or reject).",
+      "tags": ["Promise.race", "async"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "performance",
+      "question": "What does tail-call optimization (TCO) enable?",
+      "options": [
+        "Reusing the current stack frame for a tail call, preventing stack overflow in deep recursion",
+        "Running functions in parallel threads",
+        "Automatically caching return values",
+        "Eliminating all function calls"
+      ],
+      "correct_index": 0,
+      "explanation": "TCO lets a tail call reuse the caller's stack frame, so deep recursion doesn't grow the call stack.",
+      "tags": ["tail call", "recursion", "performance"]
+    }
+  ]
+}

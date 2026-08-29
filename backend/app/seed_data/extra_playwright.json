@@ -1,0 +1,155 @@
+{
+  "technology": "playwright",
+  "questions": [
+    {
+      "difficulty": "low",
+      "topic_slug": "architecture",
+      "category": "definition",
+      "question": "What is Playwright?",
+      "options": [
+        "An open-source automation framework for testing web apps across Chromium, Firefox, and WebKit",
+        "A JavaScript runtime",
+        "A CSS preprocessor",
+        "A browser extension for debugging"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright is an automation library/framework that drives Chromium, Firefox, and WebKit for end-to-end testing and scraping.",
+      "tags": ["definition", "architecture"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "locators",
+      "category": "definition",
+      "question": "What is a locator in Playwright?",
+      "options": [
+        "A reference to an element that auto-waits and can be reused for actions/assertions",
+        "A CSS file path",
+        "A fixed DOM node snapshot",
+        "A network request"
+      ],
+      "correct_index": 0,
+      "explanation": "A Locator points to element(s) matching a selector/role and re-resolves with auto-waiting on every action or assertion.",
+      "tags": ["definition", "locators"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "assertions",
+      "category": "use-case",
+      "question": "When is `expect(locator).toBeVisible()` preferable to checking `.isVisible()`?",
+      "options": [
+        "When you want auto-retrying assertions that wait for the element to appear",
+        "When you need an immediate boolean without waiting",
+        "When testing a static server",
+        "When the element never changes"
+      ],
+      "correct_index": 0,
+      "explanation": "Web-first assertions like `toBeVisible()` poll and retry until the condition is met, unlike `isVisible()` which returns a snapshot immediately.",
+      "tags": ["use-case", "assertions", "auto-waiting"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "authentication",
+      "category": "use-case",
+      "question": "In a real test suite, when is reusing storage state most valuable?",
+      "options": [
+        "When many tests need an authenticated session but should skip repeated logins",
+        "When you want each test to share mutable cookies",
+        "When testing only the login page",
+        "When mocking all network calls"
+      ],
+      "correct_index": 0,
+      "explanation": "Storage state (cookies + localStorage) lets authenticated tests reuse a saved session and avoid logging in every time.",
+      "tags": ["use-case", "storage state", "authentication"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "network",
+      "category": "real-world",
+      "question": "A real e2e test must avoid hitting a slow third-party API. Which approach is cleanest?",
+      "options": [
+        "page.route('**/api/third-party/**', route => route.fulfill({ json: fixture }))",
+        "Delete the third-party API",
+        "Add fixed sleep before each test",
+        "Run tests in production"
+      ],
+      "correct_index": 0,
+      "explanation": "Network interception with `page.route().fulfill()` mocks the third-party response so tests are fast and deterministic.",
+      "tags": ["real-world", "mocking", "route"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "locators",
+      "category": "logical",
+      "question": "Which locator is most resilient when the DOM structure changes but the accessible name stays the same?",
+      "options": [
+        "getByRole('button', { name: 'Submit' })",
+        "div > div > button:nth-child(3)",
+        "//div[2]/button[1]",
+        ".btn.submit"
+      ],
+      "correct_index": 0,
+      "explanation": "Role-based locators model accessibility semantics and are less brittle than structural selectors like XPath or nth-child.",
+      "tags": ["logical", "getByRole", "locators"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "ci",
+      "category": "real-world",
+      "question": "Why do flaky tests often stem from `page.waitForTimeout`?",
+      "options": [
+        "Fixed waits don't synchronize with the actual app state, so timing varies under load",
+        "waitForTimeout is too fast",
+        "It makes assertions stronger",
+        "It only works in headed mode"
+      ],
+      "correct_index": 0,
+      "explanation": "Fixed sleeps assume a constant delay; real rendering times vary, so prefer auto-waiting locators/assertions over `waitForTimeout`.",
+      "tags": ["real-world", "flaky tests", "waitForTimeout"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "architecture",
+      "category": "company",
+      "question": "Asked in SDET interviews: how is Playwright's architecture different from Selenium WebDriver?",
+      "options": [
+        "Playwright communicates with browsers over its own protocol and has built-in auto-waiting/assertions; Selenium uses WebDriver with external waits",
+        "They are identical under the hood",
+        "Selenium supports Chromium/Firefox/WebKit but Playwright does not",
+        "Playwright requires a separate WebDriver binary"
+      ],
+      "correct_index": 0,
+      "explanation": "Playwright drives browsers via a direct protocol (with a driver process) and includes auto-waiting and web-first assertions, unlike Selenium's WebDriver model.",
+      "tags": ["company", "architecture", "selenium"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "fixtures",
+      "category": "company",
+      "question": "Often asked in framework-design interviews: what is the purpose of `test.extend` in Playwright?",
+      "options": [
+        "Create custom fixtures with setup/teardown that tests can inject",
+        "Extend the browser's CSS",
+        "Add a new test runner",
+        "Increase test timeout globally"
+      ],
+      "correct_index": 0,
+      "explanation": "`test.extend()` defines custom fixtures (e.g., a logged-in page or test data) with their own lifecycle, injected into tests.",
+      "tags": ["company", "fixtures", "test.extend"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "network",
+      "category": "logical",
+      "question": "What is the difference between `page.route` and `page.on('request')`?",
+      "options": [
+        "route can intercept and modify/fulfill requests; on('request') only observes",
+        "on('request') can modify requests; route only observes",
+        "They are aliases",
+        "route works only for POST requests"
+      ],
+      "correct_index": 0,
+      "explanation": "`page.route()` intercepts and can continue/abort/fulfill requests; `page.on('request')` is a passive listener.",
+      "tags": ["logical", "route", "network"]
+    }
+  ]
+}

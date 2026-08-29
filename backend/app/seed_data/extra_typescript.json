@@ -1,0 +1,140 @@
+{
+  "technology": "typescript",
+  "questions": [
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "category": "definition",
+      "question": "What is TypeScript?",
+      "options": [
+        "A typed superset of JavaScript that compiles to plain JavaScript",
+        "A runtime that executes JavaScript faster",
+        "A CSS framework",
+        "A database"
+      ],
+      "correct_index": 0,
+      "explanation": "TypeScript adds static typing and other features on top of JavaScript and compiles down to plain JavaScript.",
+      "tags": ["definition", "basics"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "types",
+      "category": "definition",
+      "question": "What is a type alias?",
+      "options": [
+        "A name assigned to a type, often for unions or object shapes",
+        "A runtime value that holds a type",
+        "A synonym for `interface` merging",
+        "A compiler flag"
+      ],
+      "correct_index": 0,
+      "explanation": "`type X = ...` creates a reusable name for a type (union, object, primitive, etc.).",
+      "tags": ["definition", "type alias"]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "utility-types",
+      "category": "use-case",
+      "question": "When is `Partial<T>` most useful?",
+      "options": [
+        "When updating only some fields of an entity without requiring all of them",
+        "When requiring every property",
+        "When converting a type to readonly",
+        "When removing null from a type"
+      ],
+      "correct_index": 0,
+      "explanation": "`Partial<T>` makes all properties optional, perfect for update/PATCH DTOs where only a subset of fields changes.",
+      "tags": ["use-case", "Partial"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "generics",
+      "category": "use-case",
+      "question": "When should you use generics instead of `any`?",
+      "options": [
+        "When you want type safety across varying types without losing the relationship between them",
+        "When you want to disable type checking entirely",
+        "When the function always works with strings",
+        "When importing third-party JS"
+      ],
+      "correct_index": 0,
+      "explanation": "Generics preserve type relationships (e.g., a function returning the same type it receives), while `any` discards all checking.",
+      "tags": ["use-case", "generics", "any"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "narrowing",
+      "category": "real-world",
+      "question": "A function accepts `string | string[]`. How do you handle both real-world inputs safely?",
+      "options": [
+        "Narrow with Array.isArray(value) and branch accordingly",
+        "Cast to any and assume it is a string",
+        "Use value.toString() without checking",
+        "Reject all arrays"
+      ],
+      "correct_index": 0,
+      "explanation": "`Array.isArray` is a type guard that narrows the union, letting you treat each case safely.",
+      "tags": ["real-world", "narrowing", "type guards"]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "conditional-types",
+      "category": "logical",
+      "question": "What type does `T extends unknown[] ? 'array' : 'other'` resolve to when `T = string[]`?",
+      "options": ["'array'", "'other'", "boolean", "never"],
+      "correct_index": 0,
+      "explanation": "`string[]` is assignable to `unknown[]`, so the conditional resolves to the true branch `'array'`.",
+      "tags": ["logical", "conditional types"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "conditional-types",
+      "category": "logical",
+      "question": "What is the result of `type R = { name: string } extends { name: string } ? 1 : 2;`?",
+      "options": ["1", "2", "boolean", "Error"],
+      "correct_index": 0,
+      "explanation": "The source type is assignable to the target, so the conditional picks the true branch `1`.",
+      "tags": ["logical", "conditional types"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "types",
+      "category": "company",
+      "question": "Frequently asked in TypeScript-focused roles: what is the difference between `interface` and `type`?",
+      "options": [
+        "interfaces support declaration merging and are open; type aliases are fixed and can represent unions/intersections",
+        "type aliases support declaration merging; interfaces cannot",
+        "They are completely interchangeable with zero differences",
+        "interfaces cannot be extended"
+      ],
+      "correct_index": 0,
+      "explanation": "Interfaces can be merged when declared multiple times and are open for extension; type aliases are closed but support unions, intersections, and mapped types.",
+      "tags": ["company", "interface", "type alias"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "types",
+      "category": "company",
+      "question": "Asked in enterprise interviews: what is the difference between `unknown` and `any`?",
+      "options": [
+        "unknown is type-safe and requires narrowing before use; any disables checking",
+        "any is safer than unknown",
+        "They are identical",
+        "unknown can be used without narrowing"
+      ],
+      "correct_index": 0,
+      "explanation": "`unknown` is the safe top type — you must narrow it before using it. `any` opts out of type checking entirely.",
+      "tags": ["company", "unknown", "any"]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "utility-types",
+      "category": "real-world",
+      "question": "A real API returns nullable fields. Which utility type helps remove `null` and `undefined` from a type?",
+      "options": ["NonNullable", "Partial", "Required", "Pick"],
+      "correct_index": 0,
+      "explanation": "`NonNullable<T>` removes `null` and `undefined` from a union, useful when normalizing API data.",
+      "tags": ["real-world", "NonNullable", "utility types"]
+    }
+  ]
+}

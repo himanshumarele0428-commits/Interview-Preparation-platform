@@ -1,0 +1,158 @@
+{
+  "technology": "playwright",
+  "problems": [
+    {
+      "difficulty": "low",
+      "topic_slug": "locators",
+      "title": "Build a CSS Selector",
+      "slug": "build-selector",
+      "problem_statement": "Given an element tag, id, and class names, return a valid CSS selector string. Include the id (prefixed with `#`) if provided, and join class names (prefixed with `.`) after the tag.",
+      "input_format": "A tag string, an id string (or empty string), and an array of class names.",
+      "output_format": "A CSS selector string.",
+      "constraints": "Tag is always non-empty.",
+      "examples": [
+        { "input": "buildSelector('button', 'submit', ['btn', 'primary'])", "output": "'button#submit.btn.primary'" }
+      ],
+      "starter_code": "function buildSelector(tag, id, classes) {\n  // Write your solution here\n}\n",
+      "function_name": "buildSelector",
+      "hints": ["Concatenate tag, then '#id', then each class as '.name'."],
+      "solution_code": "function buildSelector(tag, id, classes) {\n  let sel = tag;\n  if (id) sel += '#' + id;\n  for (const c of classes) sel += '.' + c;\n  return sel;\n}\n",
+      "solution_explanation": "Compose the selector from its parts: tag, optional id, and classes.",
+      "expected_complexity": "O(n) time",
+      "test_cases": [
+        { "is_hidden": false, "args": ["button", "submit", ["btn", "primary"]], "expected": "button#submit.btn.primary", "description": "All parts present" },
+        { "is_hidden": false, "args": ["div", "", []], "expected": "div", "description": "Tag only" },
+        { "is_hidden": true, "args": ["input", "", ["text"]], "expected": "input.text", "description": "No id" },
+        { "is_hidden": true, "args": ["a", "nav", []], "expected": "a#nav", "description": "Id only" }
+      ]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "assertions",
+      "title": "Count Matching Elements",
+      "slug": "count-matching",
+      "problem_statement": "Write a function that counts how many elements in an array of strings have length greater than a given threshold.",
+      "input_format": "An array of strings `items` and an integer `minLength`.",
+      "output_format": "The number of strings whose length is greater than `minLength`.",
+      "constraints": "0 <= items.length <= 1000.",
+      "examples": [
+        { "input": "countMatching(['a', 'abc', 'ab'], 1)", "output": "2" }
+      ],
+      "starter_code": "function countMatching(items, minLength) {\n  // Write your solution here\n}\n",
+      "function_name": "countMatching",
+      "hints": ["Iterate and check item.length > minLength."],
+      "solution_code": "function countMatching(items, minLength) {\n  return items.filter(s => s.length > minLength).length;\n}\n",
+      "solution_explanation": "Filter to strings longer than the threshold and count them.",
+      "expected_complexity": "O(n) time",
+      "test_cases": [
+        { "is_hidden": false, "args": [["a", "abc", "ab"], 1], "expected": 2, "description": "Count longer strings" },
+        { "is_hidden": false, "args": [[], 1], "expected": 0, "description": "Empty array" },
+        { "is_hidden": true, "args": [["x"], 0], "expected": 1, "description": "Threshold zero" },
+        { "is_hidden": true, "args": [["aa", "bb"], 5], "expected": 0, "description": "None longer" }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "patterns",
+      "title": "Find Maximum Number",
+      "slug": "find-max",
+      "problem_statement": "Write a function that returns the largest number in an array. You may assume the array is non-empty.",
+      "input_format": "An array of numbers `nums`.",
+      "output_format": "The maximum number.",
+      "constraints": "nums.length >= 1.",
+      "examples": [
+        { "input": "findMax([1, 5, 3, 9, 2])", "output": "9" }
+      ],
+      "starter_code": "function findMax(nums) {\n  // Write your solution here\n}\n",
+      "function_name": "findMax",
+      "hints": ["Use Math.max with spread, or iterate and track the largest."],
+      "solution_code": "function findMax(nums) {\n  return Math.max(...nums);\n}\n",
+      "solution_explanation": "Spread the array into Math.max to find the largest value.",
+      "expected_complexity": "O(n) time",
+      "test_cases": [
+        { "is_hidden": false, "args": [[1, 5, 3, 9, 2]], "expected": 9, "description": "Basic max" },
+        { "is_hidden": false, "args": [[-1, -5, -3]], "expected": -1, "description": "Negatives" },
+        { "is_hidden": true, "args": [[7]], "expected": 7, "description": "Single element" },
+        { "is_hidden": true, "args": [[0, 0, 0]], "expected": 0, "description": "Zeros" }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "configuration",
+      "title": "Merge Config Objects",
+      "slug": "merge-config",
+      "problem_statement": "Deep-merge two plain objects. Keys in the second object override keys in the first. Return a new object and do not mutate the inputs.",
+      "input_format": "Two plain objects `base` and `override`.",
+      "output_format": "A new merged object.",
+      "constraints": "Objects are one level deep (no nested objects).",
+      "examples": [
+        { "input": "mergeConfig({ a: 1, b: 2 }, { b: 3, c: 4 })", "output": "{ a: 1, b: 3, c: 4 }" }
+      ],
+      "starter_code": "function mergeConfig(base, override) {\n  // Write your solution here\n}\n",
+      "function_name": "mergeConfig",
+      "hints": ["Use spread with the two objects."],
+      "solution_code": "function mergeConfig(base, override) {\n  return { ...base, ...override };\n}\n",
+      "solution_explanation": "Spreading override last lets its keys win without mutating inputs.",
+      "expected_complexity": "O(keys) time",
+      "test_cases": [
+        { "is_hidden": false, "args": [{ "a": 1, "b": 2 }, { "b": 3, "c": 4 }], "expected": { "a": 1, "b": 3, "c": 4 }, "description": "Basic merge" },
+        { "is_hidden": false, "args": [{}, { "a": 1 }], "expected": { "a": 1 }, "description": "Empty base" },
+        { "is_hidden": true, "args": [{ "a": 1 }, {}], "expected": { "a": 1 }, "description": "Empty override" },
+        { "is_hidden": true, "args": [{ "a": 1 }, { "a": 2 }], "expected": { "a": 2 }, "description": "Override wins" }
+      ]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "network",
+      "title": "Parse Query String",
+      "slug": "parse-query",
+      "problem_statement": "Parse a URL query string into an object. Ignore the leading `?`. Values are strings and may be repeated (in which case return an array).",
+      "input_format": "A query string `qs` (with or without leading `?`).",
+      "output_format": "An object mapping keys to string values or arrays of strings.",
+      "constraints": "Keys and values are URL-encoded where necessary.",
+      "examples": [
+        { "input": "parseQuery('a=1&b=2')", "output": "{ a: '1', b: '2' }" }
+      ],
+      "starter_code": "function parseQuery(qs) {\n  // Write your solution here\n}\n",
+      "function_name": "parseQuery",
+      "hints": [
+        "Strip the leading '?'.",
+        "Split on '&', then on '='; decode with decodeURIComponent."
+      ],
+      "solution_code": "function parseQuery(qs) {\n  if (qs.startsWith('?')) qs = qs.slice(1);\n  if (qs === '') return {};\n  const result = {};\n  for (const pair of qs.split('&')) {\n    const [k, v] = pair.split('=');\n    const key = decodeURIComponent(k);\n    const val = decodeURIComponent(v === undefined ? '' : v);\n    if (key in result) {\n      if (Array.isArray(result[key])) result[key].push(val);\n      else result[key] = [result[key], val];\n    } else {\n      result[key] = val;\n    }\n  }\n  return result;\n}\n",
+      "solution_explanation": "Split and decode each key-value pair, handling repeated keys by collecting values into arrays.",
+      "expected_complexity": "O(n) time",
+      "test_cases": [
+        { "is_hidden": false, "args": ["a=1&b=2"], "expected": { "a": "1", "b": "2" }, "description": "Basic parsing" },
+        { "is_hidden": false, "args": ["?x=hello%20world"], "expected": { "x": "hello world" }, "description": "URL decoding" },
+        { "is_hidden": true, "args": [""], "expected": {}, "description": "Empty query" },
+        { "is_hidden": true, "args": ["a=1&a=2"], "expected": { "a": ["1", "2"] }, "description": "Repeated keys" }
+      ]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "tracing",
+      "title": "Extract Timing Metrics",
+      "slug": "extract-timing",
+      "problem_statement": "Given an array of `{ name, duration }` objects representing steps, return the total duration and the name of the slowest step as an object `{ total, slowest }`.",
+      "input_format": "An array of step objects with numeric `duration` and string `name`.",
+      "output_format": "An object with `total` (sum) and `slowest` (name of max duration).",
+      "constraints": "steps.length >= 1.",
+      "examples": [
+        { "input": "extractTiming([{ name: 'navigate', duration: 120 }, { name: 'click', duration: 300 }])", "output": "{ total: 420, slowest: 'click' }" }
+      ],
+      "starter_code": "function extractTiming(steps) {\n  // Write your solution here\n}\n",
+      "function_name": "extractTiming",
+      "hints": ["Reduce to compute total, and track the max."],
+      "solution_code": "function extractTiming(steps) {\n  let total = 0;\n  let slowest = steps[0].name;\n  let max = -1;\n  for (const s of steps) {\n    total += s.duration;\n    if (s.duration > max) { max = s.duration; slowest = s.name; }\n  }\n  return { total, slowest };\n}\n",
+      "solution_explanation": "Accumulate the total while tracking the step with the largest duration.",
+      "expected_complexity": "O(n) time",
+      "test_cases": [
+        { "is_hidden": false, "args": [[{ "name": "navigate", "duration": 120 }, { "name": "click", "duration": 300 }]], "expected": { "total": 420, "slowest": "click" }, "description": "Basic timing" },
+        { "is_hidden": false, "args": [[{ "name": "load", "duration": 50 }]], "expected": { "total": 50, "slowest": "load" }, "description": "Single step" },
+        { "is_hidden": true, "args": [[{ "name": "a", "duration": 10 }, { "name": "b", "duration": 10 }]], "expected": { "total": 20, "slowest": "a" }, "description": "Tie keeps first" },
+        { "is_hidden": true, "args": [[{ "name": "x", "duration": 0 }]], "expected": { "total": 0, "slowest": "x" }, "description": "Zero duration" }
+      ]
+    }
+  ]
+}

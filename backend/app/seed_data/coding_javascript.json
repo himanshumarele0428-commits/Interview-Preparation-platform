@@ -1,0 +1,179 @@
+{
+  "technology": "javascript",
+  "problems": [
+    {
+      "difficulty": "low",
+      "topic_slug": "basics",
+      "title": "Two Sum",
+      "slug": "two-sum",
+      "problem_statement": "Given an array of integers `nums` and an integer `target`, return the indices of the two numbers that add up to `target`. You may assume exactly one solution exists and you may not use the same element twice.",
+      "input_format": "An array of integers `nums` and an integer `target`.",
+      "output_format": "An array of two indices `[i, j]` such that `nums[i] + nums[j] === target`.",
+      "constraints": "2 <= nums.length <= 1000. Exactly one valid answer exists.",
+      "examples": [
+        { "input": "twoSum([2, 7, 11, 15], 9)", "output": "[0, 1]" },
+        { "input": "twoSum([3, 2, 4], 6)", "output": "[1, 2]" }
+      ],
+      "starter_code": "function twoSum(nums, target) {\n  // Write your solution here\n}\n",
+      "function_name": "twoSum",
+      "hints": [
+        "A brute-force nested loop works but is O(n^2).",
+        "Try a hash map to find the complement (target - current) in O(n)."
+      ],
+      "solution_code": "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const comp = target - nums[i];\n    if (seen.has(comp)) return [seen.get(comp), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}\n",
+      "solution_explanation": "Store each number and its index in a Map. For each number, check whether its complement has been seen; if so, return both indices.",
+      "expected_complexity": "O(n) time, O(n) space",
+      "test_cases": [
+        { "is_hidden": false, "args": [[2, 7, 11, 15], 9], "expected": [0, 1], "description": "Basic case" },
+        { "is_hidden": false, "args": [[3, 2, 4], 6], "expected": [1, 2], "description": "Indices not in order" },
+        { "is_hidden": true, "args": [[3, 3], 6], "expected": [0, 1], "description": "Duplicate values" },
+        { "is_hidden": true, "args": [[0, 4, 3, 0], 0], "expected": [0, 3], "description": "Zero target" }
+      ]
+    },
+    {
+      "difficulty": "low",
+      "topic_slug": "functions",
+      "title": "Reverse a String",
+      "slug": "reverse-string",
+      "problem_statement": "Write a function that reverses a string. Do not use the built-in `Array.prototype.reverse`.",
+      "input_format": "A string `s`.",
+      "output_format": "A string with characters in reverse order.",
+      "constraints": "0 <= s.length <= 1000.",
+      "examples": [
+        { "input": "reverseString('hello')", "output": "'olleh'" },
+        { "input": "reverseString('')", "output": "''" }
+      ],
+      "starter_code": "function reverseString(s) {\n  // Write your solution here\n}\n",
+      "function_name": "reverseString",
+      "hints": [
+        "Iterate from the end of the string backwards.",
+        "Or split into characters and build the result from the end."
+      ],
+      "solution_code": "function reverseString(s) {\n  let result = '';\n  for (let i = s.length - 1; i >= 0; i--) {\n    result += s[i];\n  }\n  return result;\n}\n",
+      "solution_explanation": "Build a new string by iterating from the last character to the first.",
+      "expected_complexity": "O(n) time, O(n) space",
+      "test_cases": [
+        { "is_hidden": false, "args": ["hello"], "expected": "olleh", "description": "Basic case" },
+        { "is_hidden": false, "args": [""], "expected": "", "description": "Empty string" },
+        { "is_hidden": true, "args": ["a"], "expected": "a", "description": "Single character" },
+        { "is_hidden": true, "args": ["racecar"], "expected": "racecar", "description": "Palindrome" }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "objects-prototypes",
+      "title": "Flatten a Nested Array",
+      "slug": "flatten-array",
+      "problem_statement": "Write a function that flattens a nested array into a single-level array. Assume arrays can be nested to arbitrary depth.",
+      "input_format": "A nested array `arr`.",
+      "output_format": "A flat array containing all elements in original order.",
+      "constraints": "Input is always a valid array.",
+      "examples": [
+        { "input": "flattenArray([1, [2, [3, 4], 5], 6])", "output": "[1, 2, 3, 4, 5, 6]" },
+        { "input": "flattenArray([])", "output": "[]" }
+      ],
+      "starter_code": "function flattenArray(arr) {\n  // Write your solution here\n}\n",
+      "function_name": "flattenArray",
+      "hints": [
+        "Use recursion: for each element, if it is an array, flatten it too.",
+        "Consider reduce with concat, or Array.isArray checks."
+      ],
+      "solution_code": "function flattenArray(arr) {\n  const result = [];\n  for (const item of arr) {\n    if (Array.isArray(item)) result.push(...flattenArray(item));\n    else result.push(item);\n  }\n  return result;\n}\n",
+      "solution_explanation": "Recursively flatten any nested arrays and push scalar values into the result.",
+      "expected_complexity": "O(n) time and space",
+      "test_cases": [
+        { "is_hidden": false, "args": [[1, [2, [3, 4], 5], 6]], "expected": [1, 2, 3, 4, 5, 6], "description": "Nested arrays" },
+        { "is_hidden": false, "args": [[]], "expected": [], "description": "Empty array" },
+        { "is_hidden": true, "args": [[[[1]]]], "expected": [1], "description": "Deeply nested" },
+        { "is_hidden": true, "args": [[1, 2, 3]], "expected": [1, 2, 3], "description": "Already flat" }
+      ]
+    },
+    {
+      "difficulty": "medium",
+      "topic_slug": "async",
+      "title": "Valid Parentheses",
+      "slug": "valid-parentheses",
+      "problem_statement": "Given a string containing just the characters `(`, `)`, `{`, `}`, `[` and `]`, determine if the input string is valid. A string is valid if brackets close in the correct order and every opening bracket has a matching closing bracket of the same type.",
+      "input_format": "A string `s` containing only bracket characters.",
+      "output_format": "A boolean: `true` if valid, `false` otherwise.",
+      "constraints": "1 <= s.length <= 1000.",
+      "examples": [
+        { "input": "isValid('()')", "output": "true" },
+        { "input": "isValid('([)]')", "output": "false" }
+      ],
+      "starter_code": "function isValid(s) {\n  // Write your solution here\n}\n",
+      "function_name": "isValid",
+      "hints": [
+        "Use a stack and push opening brackets.",
+        "When you see a closing bracket, check it matches the top of the stack."
+      ],
+      "solution_code": "function isValid(s) {\n  const pairs = { ')': '(', '}': '{', ']': '[' };\n  const stack = [];\n  for (const c of s) {\n    if (c in pairs) {\n      if (stack.pop() !== pairs[c]) return false;\n    } else {\n      stack.push(c);\n    }\n  }\n  return stack.length === 0;\n}\n",
+      "solution_explanation": "Maintain a stack of opening brackets. Each closing bracket must match the most recent opening bracket.",
+      "expected_complexity": "O(n) time, O(n) space",
+      "test_cases": [
+        { "is_hidden": false, "args": ["()"], "expected": true, "description": "Simple pair" },
+        { "is_hidden": false, "args": ["([)]"], "expected": false, "description": "Mismatched order" },
+        { "is_hidden": true, "args": ["{[]}"], "expected": true, "description": "Nested valid" },
+        { "is_hidden": true, "args": ["(("], "expected": false, "description": "Unclosed brackets" }
+      ]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "performance",
+      "title": "Longest Substring Without Repeating Characters",
+      "slug": "longest-substring",
+      "problem_statement": "Given a string `s`, find the length of the longest substring without repeating characters.",
+      "input_format": "A string `s`.",
+      "output_format": "An integer length.",
+      "constraints": "0 <= s.length <= 5000.",
+      "examples": [
+        { "input": "lengthOfLongestSubstring('abcabcbb')", "output": "3" },
+        { "input": "lengthOfLongestSubstring('bbbbb')", "output": "1" }
+      ],
+      "starter_code": "function lengthOfLongestSubstring(s) {\n  // Write your solution here\n}\n",
+      "function_name": "lengthOfLongestSubstring",
+      "hints": [
+        "Use a sliding window with two pointers.",
+        "Track the last seen index of each character in a Map."
+      ],
+      "solution_code": "function lengthOfLongestSubstring(s) {\n  let max = 0;\n  let left = 0;\n  const seen = new Map();\n  for (let right = 0; right < s.length; right++) {\n    const c = s[right];\n    if (seen.has(c) && seen.get(c) >= left) left = seen.get(c) + 1;\n    seen.set(c, right);\n    max = Math.max(max, right - left + 1);\n  }\n  return max;\n}\n",
+      "solution_explanation": "Expand the right pointer, and when a repeat is found, move the left pointer past its previous occurrence.",
+      "expected_complexity": "O(n) time, O(min(n, alphabet)) space",
+      "test_cases": [
+        { "is_hidden": false, "args": ["abcabcbb"], "expected": 3, "description": "Basic case" },
+        { "is_hidden": false, "args": ["bbbbb"], "expected": 1, "description": "All repeats" },
+        { "is_hidden": true, "args": ["pwwkew"], "expected": 3, "description": "Middle window" },
+        { "is_hidden": true, "args": [""], "expected": 0, "description": "Empty string" }
+      ]
+    },
+    {
+      "difficulty": "high",
+      "topic_slug": "es6",
+      "title": "Count Character Frequency",
+      "slug": "count-frequency",
+      "problem_statement": "Given a string `s`, return an object (map) whose keys are the characters that appear in `s` and whose values are the number of times each character appears.",
+      "input_format": "A string `s`.",
+      "output_format": "An object mapping each character to its frequency. Order of keys does not matter.",
+      "constraints": "0 <= s.length <= 1000.",
+      "examples": [
+        { "input": "countFrequency('hello')", "output": "{ h: 1, e: 1, l: 2, o: 1 }" },
+        { "input": "countFrequency('')", "output": "{}" }
+      ],
+      "starter_code": "function countFrequency(s) {\n  // Write your solution here\n}\n",
+      "function_name": "countFrequency",
+      "hints": [
+        "Iterate over the string and increment a counter for each character.",
+        "Use an object or Map to store counts."
+      ],
+      "solution_code": "function countFrequency(s) {\n  const counts = {};\n  for (const c of s) {\n    counts[c] = (counts[c] || 0) + 1;\n  }\n  return counts;\n}\n",
+      "solution_explanation": "Build a frequency map by incrementing each character's count as it is seen.",
+      "expected_complexity": "O(n) time, O(k) space where k is unique characters",
+      "test_cases": [
+        { "is_hidden": false, "args": ["hello"], "expected": { "h": 1, "e": 1, "l": 2, "o": 1 }, "description": "Basic counting" },
+        { "is_hidden": false, "args": [""], "expected": {}, "description": "Empty string" },
+        { "is_hidden": true, "args": ["aaa"], "expected": { "a": 3 }, "description": "Single character repeated" },
+        { "is_hidden": true, "args": ["abcabc"], "expected": { "a": 2, "b": 2, "c": 2 }, "description": "Balanced counts" }
+      ]
+    }
+  ]
+}

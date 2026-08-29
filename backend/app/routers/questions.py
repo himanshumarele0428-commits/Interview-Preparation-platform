@@ -1,0 +1,67 @@
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.repositories import data as repo
+from app.schemas.api import GeneratedQuestion, MCQOut
+from app.services.generator import generate_question
+
+router = APIRouter()
+
+
+def _to_mcq_out(q) -> MCQOut:
+    return MCQOut(
+        id=q.id,
+        technology=q.technology.slug if q.technology else "",
+        topic=q.topic.slug if q.topic else "",
+        difficulty=q.difficulty,
+        category=getattr(q, "category", "concept"),
+        question=q.question,
+        options=json.loads(q.options),
+        tags=json.loads(q.tags or "[]"),
+    )
+
+
+@router.get("/questions")
+async def list_questions(
+    technology: str | None = None,
+    difficulty: str | None = None,
+    topic: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    offset = (page - 1) * page_size
+    questions, total = await repo.list_mcq_questions(
+        db, technology=technology, difficulty=difficulty, topic=topic,
+        limit=page_size, offset=offset,
+    )
+    return {
+        "items": [_to_mcq_out(q).model_dump() for q in questions],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
+
+
+@router.get("/questions/generate", response_model=GeneratedQuestion)
+async def generate_new_question(
+    technology: str,
+    category: str | None = Query(default=None, pattern="^(definition|use-case|real-world|logical)$"),
+    seed: str | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    result = await generate_question(db, technology, category, seed)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+
+@router.get("/questions/{question_id}")
+async def get_question(question_id: str, db: AsyncSession = Depends(get_db)):
+    q = await repo.get_mcq_by_id(db, question_id)
+    if not q:
+        raise HTTPException(status_code=404, detail="Question not found")
+    return _to_mcq_out(q).model_dump()
