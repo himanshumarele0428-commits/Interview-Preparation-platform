@@ -41,6 +41,7 @@ export interface GeneratedQuestion {
   correct_index: number;
   explanation: string;
   tags: string[];
+  source?: 'ai' | 'verified_bank' | 'dynamic_engine';
 }
 
 export interface QuizStartResponse {

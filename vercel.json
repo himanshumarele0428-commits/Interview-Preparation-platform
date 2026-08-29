@@ -1,0 +1,20 @@
+{
+  "buildCommand": "cd frontend && npm ci && npm run build",
+  "outputDirectory": "frontend/dist",
+  "installCommand": "pip install --break-system-packages -r requirements.txt",
+  "rewrites": [
+    { "source": "/api/v1/coding/submit", "destination": "/api/coding-submit" },
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "memory": 1024
+    },
+    "api/coding-submit.js": {
+      "maxDuration": 30,
+      "memory": 512
+    }
+  }
+}

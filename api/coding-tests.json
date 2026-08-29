@@ -1,0 +1,963 @@
+{
+  "two-sum": {
+    "function_name": "twoSum",
+    "test_cases": [
+      {
+        "args": [
+          [
+            2,
+            7,
+            11,
+            15
+          ],
+          9
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "description": "Basic case",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            3,
+            2,
+            4
+          ],
+          6
+        ],
+        "expected": [
+          1,
+          2
+        ],
+        "description": "Indices not in order",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            3,
+            3
+          ],
+          6
+        ],
+        "expected": [
+          0,
+          1
+        ],
+        "description": "Duplicate values",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            4,
+            3,
+            0
+          ],
+          0
+        ],
+        "expected": [
+          0,
+          3
+        ],
+        "description": "Zero target",
+        "is_hidden": true
+      }
+    ]
+  },
+  "reverse-string": {
+    "function_name": "reverseString",
+    "test_cases": [
+      {
+        "args": [
+          "hello"
+        ],
+        "expected": "olleh",
+        "description": "Basic case",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": "",
+        "description": "Empty string",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "a"
+        ],
+        "expected": "a",
+        "description": "Single character",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "racecar"
+        ],
+        "expected": "racecar",
+        "description": "Palindrome",
+        "is_hidden": true
+      }
+    ]
+  },
+  "flatten-array": {
+    "function_name": "flattenArray",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            [
+              2,
+              [
+                3,
+                4
+              ],
+              5
+            ],
+            6
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "description": "Nested arrays",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "description": "Empty array",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            [
+              [
+                1
+              ]
+            ]
+          ]
+        ],
+        "expected": [
+          1
+        ],
+        "description": "Deeply nested",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "description": "Already flat",
+        "is_hidden": true
+      }
+    ]
+  },
+  "valid-parentheses": {
+    "function_name": "isValid",
+    "test_cases": [
+      {
+        "args": [
+          "()"
+        ],
+        "expected": true,
+        "description": "Simple pair",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "([)]"
+        ],
+        "expected": false,
+        "description": "Mismatched order",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "{[]}"
+        ],
+        "expected": true,
+        "description": "Nested valid",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "(("
+        ],
+        "expected": false,
+        "description": "Unclosed brackets",
+        "is_hidden": true
+      }
+    ]
+  },
+  "longest-substring": {
+    "function_name": "lengthOfLongestSubstring",
+    "test_cases": [
+      {
+        "args": [
+          "abcabcbb"
+        ],
+        "expected": 3,
+        "description": "Basic case",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "bbbbb"
+        ],
+        "expected": 1,
+        "description": "All repeats",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "pwwkew"
+        ],
+        "expected": 3,
+        "description": "Middle window",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": 0,
+        "description": "Empty string",
+        "is_hidden": true
+      }
+    ]
+  },
+  "count-frequency": {
+    "function_name": "countFrequency",
+    "test_cases": [
+      {
+        "args": [
+          "hello"
+        ],
+        "expected": {
+          "h": 1,
+          "e": 1,
+          "l": 2,
+          "o": 1
+        },
+        "description": "Basic counting",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": {},
+        "description": "Empty string",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "aaa"
+        ],
+        "expected": {
+          "a": 3
+        },
+        "description": "Single character repeated",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "abcabc"
+        ],
+        "expected": {
+          "a": 2,
+          "b": 2,
+          "c": 2
+        },
+        "description": "Balanced counts",
+        "is_hidden": true
+      }
+    ]
+  },
+  "sum-numbers": {
+    "function_name": "sumNumbers",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        "expected": 10,
+        "description": "Basic sum",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "description": "Empty array",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            -1,
+            1
+          ]
+        ],
+        "expected": 0,
+        "description": "Negatives",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            100
+          ]
+        ],
+        "expected": 100,
+        "description": "Single element",
+        "is_hidden": true
+      }
+    ]
+  },
+  "filter-even": {
+    "function_name": "filterEven",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": [
+          2,
+          4
+        ],
+        "description": "Basic filter",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "description": "Empty array",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            2,
+            4,
+            6
+          ]
+        ],
+        "expected": [
+          2,
+          4,
+          6
+        ],
+        "description": "All even",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            3,
+            5
+          ]
+        ],
+        "expected": [],
+        "description": "All odd",
+        "is_hidden": true
+      }
+    ]
+  },
+  "count-words": {
+    "function_name": "countWords",
+    "test_cases": [
+      {
+        "args": [
+          "hello world"
+        ],
+        "expected": 2,
+        "description": "Two words",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": 0,
+        "description": "Empty string",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "one"
+        ],
+        "expected": 1,
+        "description": "Single word",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "a b c d"
+        ],
+        "expected": 4,
+        "description": "Four words",
+        "is_hidden": true
+      }
+    ]
+  },
+  "remove-duplicates": {
+    "function_name": "removeDuplicates",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            2,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          1,
+          2,
+          3
+        ],
+        "description": "Basic dedup",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": [],
+        "description": "Empty array",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          "a",
+          "b"
+        ],
+        "description": "Strings",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": [
+          1
+        ],
+        "description": "All duplicates",
+        "is_hidden": true
+      }
+    ]
+  },
+  "flatten-sum": {
+    "function_name": "flattenSum",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            [
+              2,
+              [
+                3
+              ]
+            ],
+            4
+          ]
+        ],
+        "expected": 10,
+        "description": "Nested sum",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0,
+        "description": "Empty",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            [
+              5
+            ]
+          ]
+        ],
+        "expected": 5,
+        "description": "Deep single",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "expected": 6,
+        "description": "Flat",
+        "is_hidden": true
+      }
+    ]
+  },
+  "pick-properties": {
+    "function_name": "pickProperties",
+    "test_cases": [
+      {
+        "args": [
+          {
+            "a": 1,
+            "b": 2,
+            "c": 3
+          },
+          [
+            "a",
+            "c",
+            "z"
+          ]
+        ],
+        "expected": {
+          "a": 1,
+          "c": 3
+        },
+        "description": "Pick existing keys",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          {},
+          [
+            "a"
+          ]
+        ],
+        "expected": {},
+        "description": "Empty object",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          {
+            "x": 10
+          },
+          []
+        ],
+        "expected": {},
+        "description": "No keys",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          {
+            "a": 1
+          },
+          [
+            "a",
+            "a"
+          ]
+        ],
+        "expected": {
+          "a": 1
+        },
+        "description": "Duplicate keys",
+        "is_hidden": true
+      }
+    ]
+  },
+  "build-selector": {
+    "function_name": "buildSelector",
+    "test_cases": [
+      {
+        "args": [
+          "button",
+          "submit",
+          [
+            "btn",
+            "primary"
+          ]
+        ],
+        "expected": "button#submit.btn.primary",
+        "description": "All parts present",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "div",
+          "",
+          []
+        ],
+        "expected": "div",
+        "description": "Tag only",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "input",
+          "",
+          [
+            "text"
+          ]
+        ],
+        "expected": "input.text",
+        "description": "No id",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "a",
+          "nav",
+          []
+        ],
+        "expected": "a#nav",
+        "description": "Id only",
+        "is_hidden": true
+      }
+    ]
+  },
+  "count-matching": {
+    "function_name": "countMatching",
+    "test_cases": [
+      {
+        "args": [
+          [
+            "a",
+            "abc",
+            "ab"
+          ],
+          1
+        ],
+        "expected": 2,
+        "description": "Count longer strings",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [],
+          1
+        ],
+        "expected": 0,
+        "description": "Empty array",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            "x"
+          ],
+          0
+        ],
+        "expected": 1,
+        "description": "Threshold zero",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            "aa",
+            "bb"
+          ],
+          5
+        ],
+        "expected": 0,
+        "description": "None longer",
+        "is_hidden": true
+      }
+    ]
+  },
+  "find-max": {
+    "function_name": "findMax",
+    "test_cases": [
+      {
+        "args": [
+          [
+            1,
+            5,
+            3,
+            9,
+            2
+          ]
+        ],
+        "expected": 9,
+        "description": "Basic max",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            -1,
+            -5,
+            -3
+          ]
+        ],
+        "expected": -1,
+        "description": "Negatives",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expected": 7,
+        "description": "Single element",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected": 0,
+        "description": "Zeros",
+        "is_hidden": true
+      }
+    ]
+  },
+  "merge-config": {
+    "function_name": "mergeConfig",
+    "test_cases": [
+      {
+        "args": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "b": 3,
+            "c": 4
+          }
+        ],
+        "expected": {
+          "a": 1,
+          "b": 3,
+          "c": 4
+        },
+        "description": "Basic merge",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          {},
+          {
+            "a": 1
+          }
+        ],
+        "expected": {
+          "a": 1
+        },
+        "description": "Empty base",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          {
+            "a": 1
+          },
+          {}
+        ],
+        "expected": {
+          "a": 1
+        },
+        "description": "Empty override",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "expected": {
+          "a": 2
+        },
+        "description": "Override wins",
+        "is_hidden": true
+      }
+    ]
+  },
+  "parse-query": {
+    "function_name": "parseQuery",
+    "test_cases": [
+      {
+        "args": [
+          "a=1&b=2"
+        ],
+        "expected": {
+          "a": "1",
+          "b": "2"
+        },
+        "description": "Basic parsing",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          "?x=hello%20world"
+        ],
+        "expected": {
+          "x": "hello world"
+        },
+        "description": "URL decoding",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": {},
+        "description": "Empty query",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          "a=1&a=2"
+        ],
+        "expected": {
+          "a": [
+            "1",
+            "2"
+          ]
+        },
+        "description": "Repeated keys",
+        "is_hidden": true
+      }
+    ]
+  },
+  "extract-timing": {
+    "function_name": "extractTiming",
+    "test_cases": [
+      {
+        "args": [
+          [
+            {
+              "name": "navigate",
+              "duration": 120
+            },
+            {
+              "name": "click",
+              "duration": 300
+            }
+          ]
+        ],
+        "expected": {
+          "total": 420,
+          "slowest": "click"
+        },
+        "description": "Basic timing",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            {
+              "name": "load",
+              "duration": 50
+            }
+          ]
+        ],
+        "expected": {
+          "total": 50,
+          "slowest": "load"
+        },
+        "description": "Single step",
+        "is_hidden": false
+      },
+      {
+        "args": [
+          [
+            {
+              "name": "a",
+              "duration": 10
+            },
+            {
+              "name": "b",
+              "duration": 10
+            }
+          ]
+        ],
+        "expected": {
+          "total": 20,
+          "slowest": "a"
+        },
+        "description": "Tie keeps first",
+        "is_hidden": true
+      },
+      {
+        "args": [
+          [
+            {
+              "name": "x",
+              "duration": 0
+            }
+          ]
+        ],
+        "expected": {
+          "total": 0,
+          "slowest": "x"
+        },
+        "description": "Zero duration",
+        "is_hidden": true
+      }
+    ]
+  }
+}

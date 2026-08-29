@@ -74,7 +74,7 @@ export default function CodingEditorPage() {
     setSubmitting(true);
     setSubmitResult(null);
     try {
-      const r = await api.post('/coding/submit', { question_id: detail.id, code });
+      const r = await api.post('/coding/submit', { question_id: detail.id, slug: detail.slug, code });
       setSubmitResult(r.data);
     } catch {
       setError('Failed to submit solution.');

@@ -14,3 +14,6 @@ dist/
 # Test artifacts
 test-results/
 playwright-report/
+.vercel
+.vite
+vite.config.ts.timestamp-*

@@ -55,6 +55,7 @@ class GeneratedQuestion(BaseModel):
     correct_index: int
     explanation: str
     tags: list[str] = []
+    source: str = "verified_bank"
 
 
 class MCQReviewOut(BaseModel):
@@ -153,6 +154,7 @@ class CodingQuestionDetail(BaseModel):
 class CodingSubmitRequest(BaseModel):
     question_id: str
     code: str = Field(..., min_length=1, max_length=20000)
+    slug: Optional[str] = None
 
 
 class TestResultOut(BaseModel):

@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -49,11 +49,18 @@ async def list_questions(
 @router.get("/questions/generate", response_model=GeneratedQuestion)
 async def generate_new_question(
     technology: str,
+    response: Response,
     category: str | None = Query(default=None, pattern="^(definition|use-case|real-world|logical)$"),
     seed: str | None = None,
+    exclude: str | None = Query(default=None, description="Comma-separated question keywords or titles to exclude"),
+    _t: str | None = Query(default=None, description="Cache buster timestamp"),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await generate_question(db, technology, category, seed)
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+
+    exclude_list = [x.strip() for x in exclude.split(",") if x.strip()] if exclude else []
+    result = await generate_question(db, technology, category, seed=seed, exclude=exclude_list)
     if "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
     return result
