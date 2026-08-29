@@ -1,9 +1,7 @@
 """Intelligent & Dynamic Interview Question Generator.
 
-Supports 3 seamless tiers:
-1. Live AI Question Generation via Google Gemini API (when GEMINI_API_KEY or GOOGLE_API_KEY is configured).
-2. Authentic Question Pool from database & seed bank with deduplication.
-3. Procedural Real-World Scenario Generator with dynamic variables & option shuffling.
+Supports flexible AI Providers (Groq & Google Gemini) with user-supplied API keys or environment variables,
+with fallback to an authentic verified question pool and procedural scenario generator.
 """
 
 import asyncio
@@ -301,16 +299,15 @@ DYNAMIC_SCENARIOS: list[dict] = [
 ]
 
 
-def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list: list[str]) -> dict | None:
-    """Synchronous worker that calls Google Generative Language API (Gemini)."""
+def _build_ai_prompt(technology: str, category: str, exclude_list: list[str]) -> str:
     exclude_text = ", ".join(exclude_list[-5:]) if exclude_list else "none"
-    prompt = (
-        f"You are a principal technical interviewer specializing in {technology}. "
-        f"Generate a single, unique, practical multiple-choice question (MCQ) for the category '{category}'.\n"
+    return (
+        f"You are a senior technical interviewer specializing in {technology}. "
+        f"Generate a single, unique, highly practical multiple-choice question (MCQ) for the category '{category}'.\n"
         f"Category definitions: definition (core concept), use-case (when/why to apply), "
-        f"real-world (production issue/architecture/debugging), logical (code snippet output or puzzle).\n"
+        f"real-world (production issue/architecture/debugging/edge case), logical (code output or puzzle).\n"
         f"Do not generate any question similar to: {exclude_text}.\n\n"
-        f"Return ONLY valid JSON (no markdown formatting, no code fences, no extra text) with this exact schema:\n"
+        f"Return ONLY valid JSON with this exact schema (no markdown formatting, no code fences, no extra text):\n"
         "{\n"
         '  "question": "The question text or code snippet",\n'
         '  "options": ["Option A text", "Option B text", "Option C text", "Option D text"],\n'
@@ -322,9 +319,16 @@ def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list:
         "}"
     )
 
-    models_to_try = ["gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
-    for model in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
+
+def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list: list[str], model: str | None = None) -> dict | None:
+    """Synchronous worker that calls Google Generative Language API (Gemini)."""
+    prompt = _build_ai_prompt(technology, category, exclude_list)
+    models_to_try = [model] if model else ["gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
+
+    for m in models_to_try:
+        if not m:
+            continue
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={urllib.parse.quote(api_key)}"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
@@ -340,7 +344,7 @@ def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list:
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=6.0) as resp:
+            with urllib.request.urlopen(req, timeout=8.0) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))
                     text_content = data["candidates"][0]["content"]["parts"][0]["text"]
@@ -359,10 +363,179 @@ def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list:
                         parsed["source"] = "ai"
                         return parsed
         except Exception as e:
-            logger.debug("Gemini API call to %s failed: %s", model, e)
+            logger.debug("Gemini API call to %s failed: %s", m, e)
             continue
 
     return None
+
+
+def _call_groq_api(api_key: str, technology: str, category: str, exclude_list: list[str], model: str | None = None) -> dict | None:
+    """Synchronous worker that calls Groq OpenAI-compatible Chat Completions API."""
+    prompt = _build_ai_prompt(technology, category, exclude_list)
+    chosen_model = model or "llama-3.3-70b-versatile"
+    url = "https://api.groq.com/openai/v1/chat/completions"
+
+    payload = {
+        "model": chosen_model,
+        "messages": [
+            {
+                "role": "system",
+                "content": "You are a senior technical interviewer. Always produce strictly valid JSON matching the requested schema without any markdown formatting or extra commentary.",
+            },
+            {"role": "user", "content": prompt},
+        ],
+        "response_format": {"type": "json_object"},
+        "temperature": 0.8,
+    }
+
+    try:
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key.strip()}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=8.0) as resp:
+            if resp.status == 200:
+                data = json.loads(resp.read().decode("utf-8"))
+                text_content = data["choices"][0]["message"]["content"]
+                clean_json = re.sub(r"^```json\s*", "", text_content.strip())
+                clean_json = re.sub(r"```$", "", clean_json.strip())
+                parsed = json.loads(clean_json)
+                if (
+                    isinstance(parsed, dict)
+                    and "question" in parsed
+                    and isinstance(parsed.get("options"), list)
+                    and len(parsed["options"]) == 4
+                    and isinstance(parsed.get("correct_index"), int)
+                ):
+                    parsed["technology"] = technology.lower()
+                    parsed["category"] = category
+                    parsed["source"] = "ai"
+                    return parsed
+    except Exception as e:
+        logger.debug("Groq API call (%s) failed: %s", chosen_model, e)
+
+    return None
+
+
+async def test_ai_connection(provider: str, api_key: str, model: str | None = None) -> dict:
+    """Test connection with the specified AI provider and return validation status."""
+    prov = provider.strip().lower()
+    key = api_key.strip()
+
+    if prov == "groq":
+        chosen_model = model or "llama-3.3-70b-versatile"
+
+        def _test_groq():
+            url = "https://api.groq.com/openai/v1/chat/completions"
+            payload = {
+                "model": chosen_model,
+                "messages": [{"role": "user", "content": "Respond with JSON: {\"status\": \"ok\"}"}],
+                "response_format": {"type": "json_object"},
+                "max_tokens": 10,
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=6.0) as resp:
+                return resp.status == 200
+
+        try:
+            ok = await asyncio.to_thread(_test_groq)
+            if ok:
+                return {
+                    "success": True,
+                    "provider": "groq",
+                    "model": chosen_model,
+                    "message": f"Connection successful! Groq API is active ({chosen_model}).",
+                }
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                return {
+                    "success": False,
+                    "provider": "groq",
+                    "model": chosen_model,
+                    "message": "Authentication failed: Invalid Groq API Key.",
+                }
+            return {
+                "success": False,
+                "provider": "groq",
+                "model": chosen_model,
+                "message": f"Groq API error ({e.code}): {e.reason}",
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "provider": "groq",
+                "model": chosen_model,
+                "message": f"Connection failed: {str(e)}",
+            }
+
+    elif prov == "gemini":
+        chosen_model = model or "gemini-1.5-flash"
+
+        def _test_gemini():
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent?key={urllib.parse.quote(key)}"
+            payload = {
+                "contents": [{"parts": [{"text": "Reply with ok"}]}],
+                "generationConfig": {"maxOutputTokens": 5},
+            }
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=6.0) as resp:
+                return resp.status == 200
+
+        try:
+            ok = await asyncio.to_thread(_test_gemini)
+            if ok:
+                return {
+                    "success": True,
+                    "provider": "gemini",
+                    "model": chosen_model,
+                    "message": f"Connection successful! Google Gemini API is active ({chosen_model}).",
+                }
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 403):
+                return {
+                    "success": False,
+                    "provider": "gemini",
+                    "model": chosen_model,
+                    "message": "Authentication failed: Invalid Google Gemini API Key.",
+                }
+            return {
+                "success": False,
+                "provider": "gemini",
+                "model": chosen_model,
+                "message": f"Gemini API error ({e.code}): {e.reason}",
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "provider": "gemini",
+                "model": chosen_model,
+                "message": f"Connection failed: {str(e)}",
+            }
+
+    return {
+        "success": False,
+        "provider": prov,
+        "model": model or "unknown",
+        "message": f"Unsupported provider '{prov}'. Use 'gemini' or 'groq'.",
+    }
 
 
 def _shuffle_and_format(q_dict: dict, source: str = "verified_bank", seed: str | None = None) -> dict:
@@ -474,36 +647,77 @@ async def generate_question(
     category: str | None = None,
     seed: str | None = None,
     exclude: list[str] | None = None,
+    provider: str | None = None,
+    api_key: str | None = None,
+    model: str | None = None,
 ) -> dict:
     tech_slug = technology.lower().strip()
     chosen_category = category if category in CATEGORIES else random.choice(CATEGORIES)
     exclude_list = [x.strip().lower() for x in (exclude or []) if x.strip()]
 
-    # 1. Check for Google Gemini AI API Key
+    # 1. Determine active AI provider and key
+    active_provider = (provider or "").strip().lower()
+    active_key = (api_key or "").strip()
+    active_model = (model or "").strip() or None
+
     settings = get_settings()
-    api_key = (
+    env_gemini_key = (
         getattr(settings, "GEMINI_API_KEY", None)
         or getattr(settings, "GOOGLE_API_KEY", None)
         or os.environ.get("GEMINI_API_KEY")
         or os.environ.get("GOOGLE_API_KEY")
         or os.environ.get("GOOGLE_AI_KEY")
     )
+    env_groq_key = os.environ.get("GROQ_API_KEY")
 
-    if api_key and not seed:
-        try:
-            ai_question = await asyncio.to_thread(
-                _call_gemini_api, api_key, tech_slug, chosen_category, exclude_list
-            )
-            if ai_question and "question" in ai_question:
-                return _shuffle_and_format(ai_question, source="ai")
-        except Exception as e:
-            logger.info("Gemini generation skipped or failed: %s", e)
+    # If user provided explicit key & provider:
+    if active_key and not seed:
+        if active_provider == "groq":
+            try:
+                ai_q = await asyncio.to_thread(
+                    _call_groq_api, active_key, tech_slug, chosen_category, exclude_list, active_model
+                )
+                if ai_q and "question" in ai_q:
+                    return _shuffle_and_format(ai_q, source="ai")
+            except Exception as e:
+                logger.info("Custom Groq generation failed: %s", e)
+        elif active_provider == "gemini":
+            try:
+                ai_q = await asyncio.to_thread(
+                    _call_gemini_api, active_key, tech_slug, chosen_category, exclude_list, active_model
+                )
+                if ai_q and "question" in ai_q:
+                    return _shuffle_and_format(ai_q, source="ai")
+            except Exception as e:
+                logger.info("Custom Gemini generation failed: %s", e)
+
+    # Fall back to server environment variables if configured
+    if not seed:
+        if env_groq_key and (active_provider in ("groq", "") or not active_provider):
+            try:
+                ai_q = await asyncio.to_thread(
+                    _call_groq_api, env_groq_key, tech_slug, chosen_category, exclude_list, active_model
+                )
+                if ai_q and "question" in ai_q:
+                    return _shuffle_and_format(ai_q, source="ai")
+            except Exception as e:
+                logger.debug("Env Groq generation failed: %s", e)
+
+        if env_gemini_key and (active_provider in ("gemini", "") or not active_provider):
+            try:
+                ai_q = await asyncio.to_thread(
+                    _call_gemini_api, env_gemini_key, tech_slug, chosen_category, exclude_list, active_model
+                )
+                if ai_q and "question" in ai_q:
+                    return _shuffle_and_format(ai_q, source="ai")
+            except Exception as e:
+                logger.debug("Env Gemini generation failed: %s", e)
 
     # 2. Query Question Pool from Database & Seed Files
     seed_pool = _load_seed_pool()
     tech_pool = seed_pool.get(tech_slug, [])
 
-    # Also query any matching database questions
+    # Also query matching database questions
     try:
         tech_obj = (
             await db.execute(select(Technology).where(Technology.slug == tech_slug))

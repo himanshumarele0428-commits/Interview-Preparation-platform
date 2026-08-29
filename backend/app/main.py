@@ -46,13 +46,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from app.routers import coding, dashboard, questions, quizzes, technologies  # noqa: E402
+from app.routers import ai, coding, dashboard, questions, quizzes, technologies  # noqa: E402
 
 app.include_router(technologies.router, prefix="/api/v1", tags=["Technologies"])
 app.include_router(questions.router, prefix="/api/v1", tags=["Questions"])
 app.include_router(quizzes.router, prefix="/api/v1", tags=["Quizzes"])
 app.include_router(coding.router, prefix="/api/v1", tags=["Coding"])
 app.include_router(dashboard.router, prefix="/api/v1", tags=["Dashboard"])
+app.include_router(ai.router, prefix="/api/v1", tags=["AI Settings"])
 
 
 @app.get("/api/health")

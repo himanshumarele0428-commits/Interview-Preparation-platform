@@ -1,11 +1,16 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, BarChart3, Code2, Sparkles } from 'lucide-react';
+import { LayoutDashboard, BarChart3, Code2, Sparkles, Settings2, Zap, Bot, Database } from 'lucide-react';
+import { useAISettings } from '../../context/AISettingsContext';
 
 export default function Navbar() {
+  const { settings, setIsModalOpen, connectionStatus } = useAISettings();
+
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       isActive ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
     }`;
+
+  const isConnected = connectionStatus === 'connected';
 
   return (
     <nav className="bg-brand-surface/80 backdrop-blur border-b border-brand-border sticky top-0 z-10">
@@ -28,8 +33,49 @@ export default function Navbar() {
               </NavLink>
             </div>
           </div>
-          <div className="text-xs text-slate-500 hidden sm:block">
-            JavaScript · TypeScript · Playwright
+
+          <div className="flex items-center gap-3">
+            {/* AI Settings Trigger */}
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                settings.provider === 'groq'
+                  ? 'border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20'
+                  : settings.provider === 'gemini'
+                  ? 'border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
+                  : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600'
+              }`}
+              title="Configure Custom AI Provider (Groq / Gemini)"
+            >
+              {settings.provider === 'groq' ? (
+                <Zap className="w-3.5 h-3.5 text-orange-400" />
+              ) : settings.provider === 'gemini' ? (
+                <Bot className="w-3.5 h-3.5 text-purple-400" />
+              ) : (
+                <Database className="w-3.5 h-3.5 text-slate-400" />
+              )}
+              <span>
+                {settings.provider === 'groq'
+                  ? 'Groq AI'
+                  : settings.provider === 'gemini'
+                  ? 'Gemini AI'
+                  : 'AI Settings'}
+              </span>
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isConnected
+                    ? 'bg-emerald-400 shadow-sm shadow-emerald-400/80'
+                    : settings.apiKey
+                    ? 'bg-amber-400'
+                    : 'bg-slate-500'
+                }`}
+              />
+              <Settings2 className="w-3.5 h-3.5 text-slate-400 ml-0.5" />
+            </button>
+
+            <div className="text-xs text-slate-500 hidden lg:block border-l border-slate-800 pl-3">
+              JS · TS · Playwright
+            </div>
           </div>
         </div>
       </div>

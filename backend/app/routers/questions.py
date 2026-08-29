@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -53,14 +53,33 @@ async def generate_new_question(
     category: str | None = Query(default=None, pattern="^(definition|use-case|real-world|logical)$"),
     seed: str | None = None,
     exclude: str | None = Query(default=None, description="Comma-separated question keywords or titles to exclude"),
+    provider: str | None = Query(default=None, description="AI Provider: 'gemini', 'groq', or 'builtin'"),
+    api_key: str | None = Query(default=None, description="Custom API key"),
+    model: str | None = Query(default=None, description="Custom model name"),
+    x_ai_provider: str | None = Header(default=None, alias="X-AI-Provider"),
+    x_ai_api_key: str | None = Header(default=None, alias="X-AI-Api-Key"),
+    x_ai_model: str | None = Header(default=None, alias="X-AI-Model"),
     _t: str | None = Query(default=None, description="Cache buster timestamp"),
     db: AsyncSession = Depends(get_db),
 ):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response.headers["Pragma"] = "no-cache"
 
+    effective_provider = provider or x_ai_provider
+    effective_api_key = api_key or x_ai_api_key
+    effective_model = model or x_ai_model
+
     exclude_list = [x.strip() for x in exclude.split(",") if x.strip()] if exclude else []
-    result = await generate_question(db, technology, category, seed=seed, exclude=exclude_list)
+    result = await generate_question(
+        db,
+        technology,
+        category,
+        seed=seed,
+        exclude=exclude_list,
+        provider=effective_provider,
+        api_key=effective_api_key,
+        model=effective_model,
+    )
     if "error" in result:
         raise HTTPException(status_code=404, detail=result["error"])
     return result

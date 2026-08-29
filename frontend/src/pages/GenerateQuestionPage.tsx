@@ -15,8 +15,11 @@ import {
   Bot,
   Layers,
   Zap,
+  Settings2,
+  Cpu,
 } from 'lucide-react';
 import api from '../api/client';
+import { useAISettings } from '../context/AISettingsContext';
 import { Loading } from '../components/Common/Loading';
 import { ErrorState } from '../components/Common/ErrorState';
 import { Card } from '../components/Common/Card';
@@ -40,6 +43,7 @@ const categoryLabel: Record<string, string> = {
 };
 
 export default function GenerateQuestionPage() {
+  const { settings, setIsModalOpen, connectionStatus } = useAISettings();
   const [technologies, setTechnologies] = useState<Technology[]>([]);
   const [tech, setTech] = useState('javascript');
   const [category, setCategory] = useState<string>('definition');
@@ -78,6 +82,19 @@ export default function GenerateQuestionPage() {
       .join(',');
 
     try {
+      const customHeaders: Record<string, string> = {
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache',
+      };
+
+      if (settings.provider !== 'builtin' && settings.apiKey.trim()) {
+        customHeaders['X-AI-Provider'] = settings.provider;
+        customHeaders['X-AI-Api-Key'] = settings.apiKey.trim();
+        if (settings.model) {
+          customHeaders['X-AI-Model'] = settings.model;
+        }
+      }
+
       const r = await api.get('/questions/generate', {
         params: {
           technology: activeTech,
@@ -85,10 +102,7 @@ export default function GenerateQuestionPage() {
           exclude: excludeKeywords || undefined,
           _t: Date.now(), // Cache-busting timestamp ensures fresh network request
         },
-        headers: {
-          'Cache-Control': 'no-cache',
-          Pragma: 'no-cache',
-        },
+        headers: customHeaders,
       });
 
       const newQ: GeneratedQuestion = r.data;
@@ -103,7 +117,7 @@ export default function GenerateQuestionPage() {
         return [newQ, ...filtered].slice(0, 15);
       });
     } catch {
-      setError('Failed to generate a fresh question. Please try again.');
+      setError('Failed to generate a fresh question. Please check your AI API key settings or try again.');
       setQuestion(null);
     } finally {
       setGenerating(false);
@@ -139,8 +153,63 @@ export default function GenerateQuestionPage() {
         </div>
         <h1 className="text-3xl font-extrabold text-white tracking-tight">Generate Fresh Interview Questions</h1>
         <p className="text-slate-400 mt-2 max-w-xl mx-auto text-sm leading-relaxed">
-          Select a technology and question pattern. Every click dynamically creates a brand new, unique interview question with deep explanations.
+          Select a technology and question pattern. Connect your own <strong>Groq</strong> or <strong>Google Gemini</strong> API key to generate live AI questions on demand.
         </p>
+      </div>
+
+      {/* AI Provider Config Banner */}
+      <div className="mb-6 p-4 rounded-xl border border-slate-800 bg-slate-900/70 backdrop-blur flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-indigo-600/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+            {settings.provider === 'groq' ? (
+              <Zap className="w-5 h-5 text-orange-400" />
+            ) : settings.provider === 'gemini' ? (
+              <Bot className="w-5 h-5 text-purple-400" />
+            ) : (
+              <Cpu className="w-5 h-5 text-indigo-400" />
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-white uppercase tracking-wider">
+                Active AI Engine:
+              </span>
+              <span
+                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                  settings.provider === 'groq'
+                    ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
+                    : settings.provider === 'gemini'
+                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                }`}
+              >
+                {settings.provider === 'groq'
+                  ? `Groq (${settings.model || 'LLaMA 3.3 70B'})`
+                  : settings.provider === 'gemini'
+                  ? `Google Gemini (${settings.model || 'Gemini 1.5 Flash'})`
+                  : 'Built-in Intelligent Bank'}
+              </span>
+              {connectionStatus === 'connected' && (
+                <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+                  <CheckCircle2 className="w-3 h-3" /> Connected
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              {settings.provider !== 'builtin' && settings.apiKey
+                ? 'Using your custom API key for real-time live question generation.'
+                : 'Using verified question bank and dynamic scenario templates.'}
+            </p>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shadow-sm"
+        >
+          <Settings2 className="w-3.5 h-3.5 text-indigo-400" />
+          Configure API Key
+        </button>
       </div>
 
       <Card className="p-6 mb-8 border border-slate-800 bg-slate-900/60 backdrop-blur-sm">
@@ -230,7 +299,7 @@ export default function GenerateQuestionPage() {
               {question.source === 'ai' ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-300">
                   <Bot className="w-3.5 h-3.5 text-purple-400" />
-                  Google Gemini Live AI
+                  Live AI Question
                 </span>
               ) : question.source === 'dynamic_engine' ? (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
