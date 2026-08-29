@@ -13,15 +13,15 @@ import {
   XCircle,
   History,
   Bot,
-  Layers,
-  Zap,
+  BrainCircuit,
   Settings2,
-  Cpu,
+  KeyRound,
+  Lock,
+  ExternalLink,
 } from 'lucide-react';
 import api from '../api/client';
 import { useAISettings } from '../context/AISettingsContext';
 import { Loading } from '../components/Common/Loading';
-import { ErrorState } from '../components/Common/ErrorState';
 import { Card } from '../components/Common/Card';
 import { Badge } from '../components/Common/Badge';
 import type { GeneratedQuestion, Technology } from '../types';
@@ -58,6 +58,9 @@ export default function GenerateQuestionPage() {
   const [historyList, setHistoryList] = useState<GeneratedQuestion[]>([]);
   const seenTextsRef = useRef<Set<string>>(new Set());
 
+  const hasApiKey = Boolean(settings.apiKey && settings.apiKey.trim() && settings.provider !== 'builtin');
+  const isOpenAI = settings.provider === 'openai';
+
   useEffect(() => {
     api.get('/technologies')
       .then((r) => setTechnologies(r.data))
@@ -66,6 +69,13 @@ export default function GenerateQuestionPage() {
   }, []);
 
   const generate = async (overrideTech?: string, overrideCategory?: string) => {
+    // Check if API Key is configured before making request
+    if (!settings.apiKey || !settings.apiKey.trim() || settings.provider === 'builtin') {
+      setError('A valid OpenAI or Google Gemini API Key is required to generate dynamic questions. Please configure your key below.');
+      setIsModalOpen(true);
+      return;
+    }
+
     const activeTech = overrideTech || tech;
     const activeCategory = overrideCategory || category;
 
@@ -85,14 +95,12 @@ export default function GenerateQuestionPage() {
       const customHeaders: Record<string, string> = {
         'Cache-Control': 'no-cache',
         Pragma: 'no-cache',
+        'X-AI-Provider': settings.provider,
+        'X-AI-Api-Key': settings.apiKey.trim(),
       };
 
-      if (settings.provider !== 'builtin' && settings.apiKey.trim()) {
-        customHeaders['X-AI-Provider'] = settings.provider;
-        customHeaders['X-AI-Api-Key'] = settings.apiKey.trim();
-        if (settings.model) {
-          customHeaders['X-AI-Model'] = settings.model;
-        }
+      if (settings.model) {
+        customHeaders['X-AI-Model'] = settings.model;
       }
 
       const r = await api.get('/questions/generate', {
@@ -116,8 +124,9 @@ export default function GenerateQuestionPage() {
         const filtered = prev.filter((p) => p.question !== newQ.question);
         return [newQ, ...filtered].slice(0, 15);
       });
-    } catch {
-      setError('Failed to generate a fresh question. Please check your AI API key settings or try again.');
+    } catch (err: any) {
+      const detail = err.response?.data?.detail || err.response?.data?.message || 'Failed to generate dynamic question. Please check your OpenAI or Gemini API key.';
+      setError(detail);
       setQuestion(null);
     } finally {
       setGenerating(false);
@@ -126,12 +135,16 @@ export default function GenerateQuestionPage() {
 
   const handleTechChange = (newTech: string) => {
     setTech(newTech);
-    generate(newTech, category);
+    if (hasApiKey) {
+      generate(newTech, category);
+    }
   };
 
   const handleCategoryChange = (newCat: string) => {
     setCategory(newCat);
-    generate(tech, newCat);
+    if (hasApiKey) {
+      generate(tech, newCat);
+    }
   };
 
   if (loading) return <Loading message="Loading generator..." />;
@@ -149,69 +162,97 @@ export default function GenerateQuestionPage() {
       <div className="text-center mb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 mb-3 text-xs font-semibold uppercase tracking-wider">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Dynamic Practice Generator</span>
+          <span>Live Dynamic Question Generator</span>
         </div>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight">Generate Fresh Interview Questions</h1>
+        <h1 className="text-3xl font-extrabold text-white tracking-tight">Generate Live AI Interview Questions</h1>
         <p className="text-slate-400 mt-2 max-w-xl mx-auto text-sm leading-relaxed">
-          Select a technology and question pattern. Connect your own <strong>Groq</strong> or <strong>Google Gemini</strong> API key to generate live AI questions on demand.
+          Powered directly by your <strong>OpenAI</strong> (GPT-4o / GPT-4o Mini) or <strong>Google Gemini</strong> API key. Every request produces an authentic, non-repeating interview scenario.
         </p>
       </div>
 
-      {/* AI Provider Config Banner */}
-      <div className="mb-6 p-4 rounded-xl border border-slate-800 bg-slate-900/70 backdrop-blur flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-indigo-600/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
-            {settings.provider === 'groq' ? (
-              <Zap className="w-5 h-5 text-orange-400" />
-            ) : settings.provider === 'gemini' ? (
-              <Bot className="w-5 h-5 text-purple-400" />
-            ) : (
-              <Cpu className="w-5 h-5 text-indigo-400" />
-            )}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white uppercase tracking-wider">
-                Active AI Engine:
-              </span>
-              <span
-                className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                  settings.provider === 'groq'
-                    ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30'
-                    : settings.provider === 'gemini'
-                    ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                    : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                }`}
-              >
-                {settings.provider === 'groq'
-                  ? `Groq (${settings.model || 'LLaMA 3.3 70B'})`
-                  : settings.provider === 'gemini'
-                  ? `Google Gemini (${settings.model || 'Gemini 1.5 Flash'})`
-                  : 'Built-in Intelligent Bank'}
-              </span>
-              {connectionStatus === 'connected' && (
-                <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
-                  <CheckCircle2 className="w-3 h-3" /> Connected
+      {/* AI Key Status & Verification Banner */}
+      {!hasApiKey ? (
+        <div className="mb-8 p-6 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-slate-900 to-indigo-500/10 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 flex-shrink-0">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-amber-300 uppercase tracking-wider">
+                  API Key Required
                 </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  OpenAI or Gemini
+                </span>
+              </div>
+              <p className="text-sm text-slate-300 mt-1 max-w-xl">
+                To generate live, intelligent interview questions on demand, you must configure and validate either an <strong>OpenAI API Key</strong> (GPT-4o Mini recommended) or a <strong>Google Gemini API Key</strong>.
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-orange-500/20 transition-all whitespace-nowrap active:scale-95"
+          >
+            <KeyRound className="w-4 h-4" />
+            Configure & Validate Key
+          </button>
+        </div>
+      ) : (
+        <div className="mb-6 p-4 rounded-xl border border-slate-800 bg-slate-900/70 backdrop-blur flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-indigo-600/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+              {isOpenAI ? (
+                <BrainCircuit className="w-5 h-5 text-green-400" />
+              ) : (
+                <Bot className="w-5 h-5 text-purple-400" />
               )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              {settings.provider !== 'builtin' && settings.apiKey
-                ? 'Using your custom API key for real-time live question generation.'
-                : 'Using verified question bank and dynamic scenario templates.'}
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                  Active AI Key:
+                </span>
+                <span
+                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                    isOpenAI
+                      ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                      : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                  }`}
+                >
+                  {isOpenAI
+                    ? `OpenAI (${settings.model || 'GPT-4o Mini'})`
+                    : `Google Gemini (${settings.model || 'Gemini 1.5 Flash'})`}
+                </span>
+                {connectionStatus === 'connected' ? (
+                  <span className="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Validated
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-amber-400 flex items-center gap-1 font-medium">
+                    <KeyRound className="w-3.5 h-3.5" /> Key Saved
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Ready to generate live AI questions using your custom key.
+              </p>
+            </div>
           </div>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shadow-sm"
+          >
+            <Settings2 className="w-3.5 h-3.5 text-indigo-400" />
+            Change Key / Provider
+          </button>
         </div>
+      )}
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors shadow-sm"
-        >
-          <Settings2 className="w-3.5 h-3.5 text-indigo-400" />
-          Configure API Key
-        </button>
-      </div>
-
+      {/* Technology & Category Selection Card */}
       <Card className="p-6 mb-8 border border-slate-800 bg-slate-900/60 backdrop-blur-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div>
@@ -270,11 +311,35 @@ export default function GenerateQuestionPage() {
           className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-semibold rounded-xl transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-50 active:scale-[0.99]"
         >
           <RefreshCw className={`w-4 h-4 ${generating ? 'animate-spin' : ''}`} />
-          {generating ? 'Generating Unique Question...' : question ? 'Generate Another Unique Question' : 'Generate First Question'}
+          {generating
+            ? 'Generating Live Question via AI...'
+            : !hasApiKey
+            ? 'Configure API Key to Generate'
+            : question
+            ? 'Generate Another Unique Question'
+            : 'Generate First Question'}
         </button>
       </Card>
 
-      {error && <div className="mb-6"><ErrorState message={error} /></div>}
+      {error && (
+        <div className="mb-6 p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 text-rose-300 flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <XCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold">{error}</p>
+              <p className="text-xs text-rose-400/80 mt-1">
+                Get an OpenAI key from <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" className="underline font-bold hover:text-white inline-flex items-center gap-1">platform.openai.com <ExternalLink className="w-3 h-3" /></a> or a Gemini key from <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer" className="underline font-bold hover:text-white inline-flex items-center gap-1">aistudio.google.com <ExternalLink className="w-3 h-3" /></a>.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 whitespace-nowrap transition-colors"
+          >
+            Configure Key
+          </button>
+        </div>
+      )}
 
       {question && (
         <Card className="p-6 md:p-8 border border-slate-800 bg-slate-900/80 shadow-2xl relative overflow-hidden">
@@ -296,22 +361,14 @@ export default function GenerateQuestionPage() {
 
             {/* Source indicator badge */}
             <div className="flex items-center gap-2">
-              {question.source === 'ai' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-300">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/15 border border-purple-500/30 text-purple-300">
+                {isOpenAI ? (
+                  <BrainCircuit className="w-3.5 h-3.5 text-green-400" />
+                ) : (
                   <Bot className="w-3.5 h-3.5 text-purple-400" />
-                  Live AI Question
-                </span>
-              ) : question.source === 'dynamic_engine' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
-                  <Zap className="w-3.5 h-3.5 text-cyan-400" />
-                  Dynamic Engine
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
-                  <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                  Verified Bank
-                </span>
-              )}
+                )}
+                Live AI Generated ({isOpenAI ? 'OpenAI' : 'Gemini'})
+              </span>
             </div>
           </div>
 

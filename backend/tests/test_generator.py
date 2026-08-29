@@ -4,7 +4,7 @@ from app.services.generator import _build_question, generate_question
 
 
 @pytest.mark.asyncio
-async def test_generate_question_returns_valid_structure(db_session):
+async def test_generate_question_returns_valid_structure_with_seed(db_session):
     q = await generate_question(db_session, "javascript", category="definition", seed="fixed-seed")
     assert q["technology"] == "javascript"
     assert q["category"] == "definition"
@@ -24,10 +24,12 @@ async def test_generate_question_deterministic_with_seed(db_session):
 
 
 @pytest.mark.asyncio
-async def test_generate_question_exclude_filter(db_session):
-    q1 = await generate_question(db_session, "javascript", category="definition")
-    q2 = await generate_question(db_session, "javascript", category="definition", exclude=[q1["question"][:20]])
-    assert q1["question"] != q2["question"]
+async def test_generate_question_requires_api_key(db_session):
+    # When no seed and no API key is provided, generator should reject with 400 error
+    res = await generate_question(db_session, "javascript", category="definition")
+    assert "error" in res
+    assert res.get("status_code") == 400
+    assert "API Key Required" in res["error"]
 
 
 def test_build_question_all_categories():

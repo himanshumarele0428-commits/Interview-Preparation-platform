@@ -53,7 +53,7 @@ async def generate_new_question(
     category: str | None = Query(default=None, pattern="^(definition|use-case|real-world|logical)$"),
     seed: str | None = None,
     exclude: str | None = Query(default=None, description="Comma-separated question keywords or titles to exclude"),
-    provider: str | None = Query(default=None, description="AI Provider: 'gemini', 'groq', or 'builtin'"),
+    provider: str | None = Query(default=None, description="AI Provider: 'gemini', 'openai', or 'builtin'"),
     api_key: str | None = Query(default=None, description="Custom API key"),
     model: str | None = Query(default=None, description="Custom model name"),
     x_ai_provider: str | None = Header(default=None, alias="X-AI-Provider"),
@@ -81,7 +81,8 @@ async def generate_new_question(
         model=effective_model,
     )
     if "error" in result:
-        raise HTTPException(status_code=404, detail=result["error"])
+        status_code = result.get("status_code", 400)
+        raise HTTPException(status_code=status_code, detail=result["error"])
     return result
 
 

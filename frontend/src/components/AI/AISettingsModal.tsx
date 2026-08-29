@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   X,
   Sparkles,
-  Zap,
   KeyRound,
   CheckCircle2,
   AlertCircle,
@@ -14,6 +13,7 @@ import {
   RefreshCw,
   Save,
   Trash2,
+  BrainCircuit,
 } from 'lucide-react';
 import { useAISettings, type AIProvider } from '../../context/AISettingsContext';
 
@@ -49,8 +49,8 @@ export const AISettingsModal: React.FC = () => {
 
   const handleProviderSelect = (p: AIProvider) => {
     setProvider(p);
-    if (p === 'groq') {
-      setModel('llama-3.3-70b-versatile');
+    if (p === 'openai') {
+      setModel('gpt-4o-mini');
     } else if (p === 'gemini') {
       setModel('gemini-1.5-flash');
     } else {
@@ -89,8 +89,8 @@ export const AISettingsModal: React.FC = () => {
               <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white leading-tight">AI Provider & API Key Settings</h2>
-              <p className="text-xs text-slate-400">Connect your own Groq or Google Gemini API key</p>
+              <h2 className="text-lg font-bold text-white leading-tight">AI Provider &amp; API Key Settings</h2>
+              <p className="text-xs text-slate-400">Connect your OpenAI or Google Gemini API key</p>
             </div>
           </div>
           <button
@@ -109,23 +109,23 @@ export const AISettingsModal: React.FC = () => {
               1. Select AI Engine
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Groq Card */}
+              {/* OpenAI Card */}
               <button
                 type="button"
-                onClick={() => handleProviderSelect('groq')}
+                onClick={() => handleProviderSelect('openai')}
                 className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 ${
-                  provider === 'groq'
-                    ? 'border-orange-500 bg-orange-500/10 ring-1 ring-orange-500/40'
+                  provider === 'openai'
+                    ? 'border-green-500 bg-green-500/10 ring-1 ring-green-500/40'
                     : 'border-slate-800 bg-slate-950/50 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-sm text-white flex items-center gap-1.5">
-                    <Zap className="w-4 h-4 text-orange-400" /> Groq
+                    <BrainCircuit className="w-4 h-4 text-green-400" /> OpenAI
                   </span>
-                  {provider === 'groq' && <CheckCircle2 className="w-4 h-4 text-orange-400" />}
+                  {provider === 'openai' && <CheckCircle2 className="w-4 h-4 text-green-400" />}
                 </div>
-                <span className="text-[11px] text-slate-400">Ultra-fast LLaMA 3.3 models</span>
+                <span className="text-[11px] text-slate-400">GPT-4o Mini / GPT-4o models</span>
               </button>
 
               {/* Gemini Card */}
@@ -144,7 +144,7 @@ export const AISettingsModal: React.FC = () => {
                   </span>
                   {provider === 'gemini' && <CheckCircle2 className="w-4 h-4 text-indigo-400" />}
                 </div>
-                <span className="text-[11px] text-slate-400">Gemini 1.5/2.0 Flash intelligence</span>
+                <span className="text-[11px] text-slate-400">Gemini 1.5 / 2.0 Flash models</span>
               </button>
 
               {/* Built-in Engine Card */}
@@ -163,7 +163,7 @@ export const AISettingsModal: React.FC = () => {
                   </span>
                   {provider === 'builtin' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
                 </div>
-                <span className="text-[11px] text-slate-400">Pre-seeded & procedural bank</span>
+                <span className="text-[11px] text-slate-400">Pre-seeded &amp; procedural bank</span>
               </button>
             </div>
           </div>
@@ -176,19 +176,19 @@ export const AISettingsModal: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                     <KeyRound className="w-3.5 h-3.5 text-indigo-400" />
-                    {provider === 'groq' ? 'Groq API Key' : 'Google Gemini API Key'}
+                    {provider === 'openai' ? 'OpenAI API Key' : 'Google Gemini API Key'}
                   </label>
                   <a
                     href={
-                      provider === 'groq'
-                        ? 'https://console.groq.com/keys'
+                      provider === 'openai'
+                        ? 'https://platform.openai.com/api-keys'
                         : 'https://aistudio.google.com/app/apikey'
                     }
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 font-medium transition-colors"
                   >
-                    Get Free {provider === 'groq' ? 'Groq' : 'Gemini'} Key <ExternalLink className="w-3 h-3" />
+                    Get {provider === 'openai' ? 'OpenAI' : 'Gemini'} Key <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
                 <div className="relative">
@@ -196,7 +196,7 @@ export const AISettingsModal: React.FC = () => {
                     type={showKey ? 'text' : 'password'}
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
-                    placeholder={provider === 'groq' ? 'gsk_...' : 'AIzaSy...'}
+                    placeholder={provider === 'openai' ? 'sk-...' : 'AIzaSy...'}
                     className="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm font-mono pr-12"
                   />
                   <button
@@ -208,7 +208,7 @@ export const AISettingsModal: React.FC = () => {
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-1.5">
-                  Your API key is securely stored in your browser session/localStorage and is never persisted to any shared database.
+                  Your API key is stored securely in your browser's localStorage and is never sent to any shared database.
                 </p>
               </div>
 
@@ -222,12 +222,12 @@ export const AISettingsModal: React.FC = () => {
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 text-sm"
                 >
-                  {provider === 'groq' ? (
+                  {provider === 'openai' ? (
                     <>
-                      <option value="llama-3.3-70b-versatile">LLaMA 3.3 70B Versatile (Recommended)</option>
-                      <option value="llama-3.1-8b-instant">LLaMA 3.1 8B Instant (Ultra Fast)</option>
-                      <option value="mixtral-8x7b-32768">Mixtral 8x7B (32k Context)</option>
-                      <option value="gemma2-9b-it">Gemma 2 9B IT</option>
+                      <option value="gpt-4o-mini">GPT-4o Mini (Recommended — Fast &amp; Affordable)</option>
+                      <option value="gpt-4o">GPT-4o (Most Capable)</option>
+                      <option value="gpt-4-turbo">GPT-4 Turbo (128k Context)</option>
+                      <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
                     </>
                   ) : (
                     <>

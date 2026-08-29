@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, BarChart3, Code2, Sparkles, Settings2, Zap, Bot, Database } from 'lucide-react';
+import { LayoutDashboard, BarChart3, Code2, Sparkles, Settings2, BrainCircuit, Bot, Database } from 'lucide-react';
 import { useAISettings } from '../../context/AISettingsContext';
 
 export default function Navbar() {
@@ -39,24 +39,24 @@ export default function Navbar() {
             <button
               onClick={() => setIsModalOpen(true)}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                settings.provider === 'groq'
-                  ? 'border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20'
+                settings.provider === 'openai'
+                  ? 'border-green-500/40 bg-green-500/10 text-green-300 hover:bg-green-500/20'
                   : settings.provider === 'gemini'
                   ? 'border-purple-500/40 bg-purple-500/10 text-purple-300 hover:bg-purple-500/20'
                   : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:border-slate-600'
               }`}
-              title="Configure Custom AI Provider (Groq / Gemini)"
+              title="Configure AI Provider (OpenAI / Gemini)"
             >
-              {settings.provider === 'groq' ? (
-                <Zap className="w-3.5 h-3.5 text-orange-400" />
+              {settings.provider === 'openai' ? (
+                <BrainCircuit className="w-3.5 h-3.5 text-green-400" />
               ) : settings.provider === 'gemini' ? (
                 <Bot className="w-3.5 h-3.5 text-purple-400" />
               ) : (
                 <Database className="w-3.5 h-3.5 text-slate-400" />
               )}
               <span>
-                {settings.provider === 'groq'
-                  ? 'Groq AI'
+                {settings.provider === 'openai'
+                  ? 'OpenAI'
                   : settings.provider === 'gemini'
                   ? 'Gemini AI'
                   : 'AI Settings'}

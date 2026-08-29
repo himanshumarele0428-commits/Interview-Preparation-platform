@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api/client';
 
-export type AIProvider = 'gemini' | 'groq' | 'builtin';
+export type AIProvider = 'gemini' | 'openai' | 'builtin';
 
 export interface AISettings {
   provider: AIProvider;
@@ -21,11 +21,11 @@ interface AISettingsContextType {
   clearSettings: () => void;
 }
 
-const STORAGE_KEY = 'interview_prep_ai_settings_v1';
+const STORAGE_KEY = 'interview_prep_ai_settings_v2';
 
 const defaultModels: Record<AIProvider, string> = {
   gemini: 'gemini-1.5-flash',
-  groq: 'llama-3.3-70b-versatile',
+  openai: 'gpt-4o-mini',
   builtin: '',
 };
 
@@ -53,7 +53,6 @@ export const AISettingsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    // If user has saved credentials, mark status appropriately
     if (settings.apiKey && settings.provider !== 'builtin') {
       setConnectionStatus('untested');
       setStatusMessage('Key saved. Click Test Connection to verify.');
@@ -111,7 +110,7 @@ export const AISettingsProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     setConnectionStatus('testing');
-    setStatusMessage(`Testing connection with ${target.provider.toUpperCase()}...`);
+    setStatusMessage(`Testing connection with ${target.provider === 'openai' ? 'OpenAI' : 'Google Gemini'}...`);
 
     try {
       const resp = await api.post('/ai/test-connection', {
