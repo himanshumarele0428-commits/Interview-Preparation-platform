@@ -81,12 +81,17 @@ def _build_ai_prompt(technology: str, category: str, exclude_list: list[str]) ->
         f"Category definitions: definition (core concept), use-case (when/why to apply), "
         f"real-world (production issue/architecture/debugging/edge case), logical (code output or puzzle).\n"
         f"Do not generate any question similar to: {exclude_text}.\n\n"
+        f"IMPORTANT — the explanation MUST be thorough and structured so a learner fully understands the answer. "
+        f"Write the explanation as 2-4 concise sentences that:\n"
+        f"1. State which option is correct by quoting its EXACT text (never by letter A/B/C/D, because the order will be randomized) and WHY it is correct.\n"
+        f"2. Explain specifically why each of the OTHER three options is wrong, referencing each by its exact text.\n"
+        f"Be concrete and technical, not generic. Never write a one-line or vague explanation.\n\n"
         f"Return ONLY valid JSON with this exact schema (no markdown formatting, no code fences, no extra text):\n"
         "{\n"
         '  "question": "The question text or code snippet",\n'
         '  "options": ["Option A text", "Option B text", "Option C text", "Option D text"],\n'
         '  "correct_index": 0,\n'
-        '  "explanation": "Comprehensive explanation of why the correct option is right and others are incorrect.",\n'
+        '  "explanation": "A detailed, multi-sentence explanation stating the correct option and why it is right, then why each wrong option is incorrect.",\n'
         '  "topic": "topic-slug",\n'
         '  "difficulty": "medium",\n'
         '  "tags": ["tag1", "tag2"]\n'
@@ -344,6 +349,29 @@ async def test_ai_connection(provider: str, api_key: str, model: str | None = No
     }
 
 
+def _ensure_explanation(q_dict: dict) -> str:
+    """Return a helpful explanation even when the AI omits or returns a vague one."""
+    explanation = (q_dict.get("explanation") or "").strip()
+    if len(explanation) >= 40:
+        return explanation
+
+    options = q_dict.get("options", [])
+    correct_index = q_dict.get("correct_index", 0)
+    if isinstance(options, list) and 0 <= correct_index < len(options):
+        correct_text = options[correct_index]
+        wrong_texts = [o for i, o in enumerate(options) if i != correct_index]
+        parts = [f"The correct answer is: \"{correct_text}\"."]
+        if wrong_texts:
+            parts.append(
+                "The other options are incorrect: "
+                + "; ".join(f"\"{t}\"" for t in wrong_texts)
+                + ". They describe a different behavior or an inaccurate statement and do not apply to this scenario."
+            )
+        return " ".join(parts)
+
+    return "The correct answer is the one that accurately matches the concept described in the question."
+
+
 def _shuffle_and_format(q_dict: dict, source: str = "ai", seed: str | None = None) -> dict:
     """Safely shuffle options so the correct answer position is varied."""
     options = list(q_dict.get("options", []))
@@ -370,7 +398,7 @@ def _shuffle_and_format(q_dict: dict, source: str = "ai", seed: str | None = Non
         "question": q_dict.get("question", ""),
         "options": shuffled_options,
         "correct_index": new_correct_index,
-        "explanation": q_dict.get("explanation", ""),
+        "explanation": _ensure_explanation(q_dict),
         "tags": q_dict.get("tags", []),
         "source": source,
     }

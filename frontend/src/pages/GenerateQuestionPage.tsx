@@ -437,11 +437,56 @@ export default function GenerateQuestionPage() {
           </div>
 
           {revealed && (
-            <div className="mt-5 p-5 rounded-xl bg-slate-950/70 border border-indigo-500/20 animate-fadeIn">
-              <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-4 h-4" /> Explanation & Insight
+            <div className="mt-5 space-y-4 animate-fadeIn">
+              {/* Result banner: correct answer + your answer */}
+              <div className="p-4 rounded-xl border border-slate-700 bg-slate-950/70">
+                <div className="flex items-start gap-3">
+                  {selected !== null && selected === question.correct_index ? (
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-5 h-5 text-rose-400 flex-shrink-0 mt-0.5" />
+                  )}
+                  <div className="min-w-0 space-y-1.5 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-slate-400 font-medium">Correct answer:</span>
+                      <span className="text-emerald-300 font-semibold">
+                        {String.fromCharCode(65 + question.correct_index)}. {question.options[question.correct_index]}
+                      </span>
+                    </div>
+                    {selected !== null && selected !== question.correct_index && (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="text-slate-400 font-medium">Your answer:</span>
+                        <span className="text-rose-300 font-semibold">
+                          {String.fromCharCode(65 + selected)}. {question.options[selected]}
+                        </span>
+                      </div>
+                    )}
+                    {selected === null && (
+                      <p className="text-slate-400">You did not select an answer for this question.</p>
+                    )}
+                  </div>
+                </div>
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed">{question.explanation}</p>
+
+              {/* Explanation */}
+              <div className="p-5 rounded-xl bg-slate-950/70 border border-indigo-500/20">
+                <div className="flex items-center gap-2 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-2">
+                  <Sparkles className="w-4 h-4" /> Explanation &amp; Insight
+                </div>
+                {question.explanation && question.explanation.trim() ? (
+                  <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">
+                    {question.explanation}
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    The correct answer is{' '}
+                    <span className="text-emerald-300 font-semibold">
+                      {String.fromCharCode(65 + question.correct_index)}. {question.options[question.correct_index]}
+                    </span>
+                    .
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </Card>
