@@ -97,7 +97,7 @@ def _build_ai_prompt(technology: str, category: str, exclude_list: list[str]) ->
 def _call_gemini_api(api_key: str, technology: str, category: str, exclude_list: list[str], model: str | None = None) -> tuple[dict | None, str | None]:
     """Synchronous worker that calls Google Generative Language API (Gemini)."""
     prompt = _build_ai_prompt(technology, category, exclude_list)
-    models_to_try = [model] if model else ["gemini-1.5-flash", "gemini-2.0-flash", "gemini-1.5-pro"]
+    models_to_try = [model] if model else ["gemini-3.7-flash", "gemini-3.6-flash", "gemini-2.5-flash"]
 
     last_error = None
     for m in models_to_try:
@@ -288,7 +288,7 @@ async def test_ai_connection(provider: str, api_key: str, model: str | None = No
             }
 
     elif prov == "gemini":
-        chosen_model = model or "gemini-1.5-flash"
+        chosen_model = model or "gemini-3.7-flash"
 
         def _test_gemini():
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent?key={urllib.parse.quote(key)}"

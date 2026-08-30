@@ -66,18 +66,30 @@ const openaiGroups: AIModelGroup[] = [
 
 const geminiGroups: AIModelGroup[] = [
   {
-    group: 'Gemini 2.5 (Latest)',
+    group: 'Gemini 3 (Latest)',
     models: [
-      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', hint: 'Most capable', recommended: true },
+      { id: 'gemini-3.7-flash', label: 'Gemini 3.7 Flash', hint: 'Latest & most capable Flash', recommended: true },
+      { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', hint: 'Previous-gen Flash' },
+      { id: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash', hint: 'Legacy Flash' },
+      { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', hint: 'Fastest & most cost-effective' },
+      { id: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite', hint: 'Frontier-class at low cost' },
+      { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro (Preview)', hint: 'Advanced intelligence' },
+      { id: 'gemini-3-flash-preview', label: 'Gemini 3 Flash (Preview)', hint: 'Frontier-class performance' },
+    ],
+  },
+  {
+    group: 'Gemini 2.5',
+    models: [
+      { id: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro', hint: 'Deep reasoning & coding' },
       { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', hint: 'Balanced speed' },
       { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite', hint: 'Fast & affordable' },
     ],
   },
   {
-    group: 'Gemini 2.0',
+    group: 'Gemini 2.0 (Deprecated)',
     models: [
-      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', hint: 'Fast' },
-      { id: 'gemini-2.0-pro', label: 'Gemini 2.0 Pro', hint: 'Capable' },
+      { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash', hint: 'Shut down' },
+      { id: 'gemini-2.0-flash-lite', label: 'Gemini 2.0 Flash-Lite', hint: 'Shut down' },
     ],
   },
   {
@@ -96,6 +108,6 @@ export const modelCatalog: Record<Exclude<AIProvider, 'builtin'>, AIModelGroup[]
 
 export function getDefaultModel(provider: AIProvider): string {
   if (provider === 'openai') return 'gpt-5.6-sol';
-  if (provider === 'gemini') return 'gemini-2.5-pro';
+  if (provider === 'gemini') return 'gemini-3.7-flash';
   return '';
 }
