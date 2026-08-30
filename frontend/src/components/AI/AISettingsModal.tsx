@@ -16,6 +16,7 @@ import {
   BrainCircuit,
 } from 'lucide-react';
 import { useAISettings, type AIProvider } from '../../context/AISettingsContext';
+import { modelCatalog, getDefaultModel } from '../../context/aiModels';
 
 export const AISettingsModal: React.FC = () => {
   const {
@@ -49,13 +50,7 @@ export const AISettingsModal: React.FC = () => {
 
   const handleProviderSelect = (p: AIProvider) => {
     setProvider(p);
-    if (p === 'openai') {
-      setModel('gpt-4o-mini');
-    } else if (p === 'gemini') {
-      setModel('gemini-1.5-flash');
-    } else {
-      setModel('');
-    }
+    setModel(getDefaultModel(p));
   };
 
   const handleTest = async () => {
@@ -222,20 +217,17 @@ export const AISettingsModal: React.FC = () => {
                   onChange={(e) => setModel(e.target.value)}
                   className="w-full px-4 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-white focus:outline-none focus:border-indigo-500 text-sm"
                 >
-                  {provider === 'openai' ? (
-                    <>
-                      <option value="gpt-4o-mini">GPT-4o Mini (Recommended — Fast &amp; Affordable)</option>
-                      <option value="gpt-4o">GPT-4o (Most Capable)</option>
-                      <option value="gpt-4-turbo">GPT-4 Turbo (128k Context)</option>
-                      <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Budget)</option>
-                    </>
-                  ) : (
-                    <>
-                      <option value="gemini-1.5-flash">Gemini 1.5 Flash (Recommended)</option>
-                      <option value="gemini-2.0-flash">Gemini 2.0 Flash (Latest)</option>
-                      <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep Analysis)</option>
-                    </>
-                  )}
+                  {modelCatalog[provider].map((group) => (
+                      <optgroup key={group.group} label={group.group}>
+                        {group.models.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.label}
+                            {m.recommended ? ' (Recommended)' : ''}
+                            {m.hint ? ` — ${m.hint}` : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
                 </select>
               </div>
             </div>

@@ -24,8 +24,8 @@ interface AISettingsContextType {
 const STORAGE_KEY = 'interview_prep_ai_settings_v2';
 
 const defaultModels: Record<AIProvider, string> = {
-  gemini: 'gemini-1.5-flash',
-  openai: 'gpt-4o-mini',
+  gemini: 'gemini-2.5-pro',
+  openai: 'gpt-5.6-sol',
   builtin: '',
 };
 

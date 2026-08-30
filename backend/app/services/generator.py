@@ -24,6 +24,15 @@ logger = logging.getLogger(__name__)
 
 CATEGORIES = ["definition", "use-case", "real-world", "logical"]
 
+# Reasoning-family models reject `temperature` and `response_format: json_object`.
+_REASONING_PREFIXES = ("o1", "o3", "o4", "gpt-5")
+
+
+def _is_reasoning_model(model: str | None) -> bool:
+    if not model:
+        return False
+    return model.strip().lower().startswith(_REASONING_PREFIXES)
+
 # Preload seed question pool in memory for deterministic tests
 _CACHED_SEED_QUESTIONS: dict[str, list[dict]] = {}
 
@@ -145,7 +154,7 @@ def _call_openai_api(api_key: str, technology: str, category: str, exclude_list:
     chosen_model = model or "gpt-4o-mini"
     url = "https://api.openai.com/v1/chat/completions"
 
-    payload = {
+    payload: dict = {
         "model": chosen_model,
         "messages": [
             {
@@ -154,9 +163,14 @@ def _call_openai_api(api_key: str, technology: str, category: str, exclude_list:
             },
             {"role": "user", "content": prompt},
         ],
-        "response_format": {"type": "json_object"},
-        "temperature": 0.8,
     }
+
+    if _is_reasoning_model(chosen_model):
+        # Reasoning models only accept `max_completion_tokens` (and no temperature / response_format).
+        payload["max_completion_tokens"] = 1024
+    else:
+        payload["response_format"] = {"type": "json_object"}
+        payload["temperature"] = 0.8
 
     try:
         req = urllib.request.Request(
@@ -215,12 +229,15 @@ async def test_ai_connection(provider: str, api_key: str, model: str | None = No
 
         def _test_openai():
             url = "https://api.openai.com/v1/chat/completions"
-            payload = {
+            payload: dict = {
                 "model": chosen_model,
                 "messages": [{"role": "user", "content": "Respond with JSON: {\"status\": \"ok\"}"}],
-                "response_format": {"type": "json_object"},
-                "max_tokens": 10,
             }
+            if _is_reasoning_model(chosen_model):
+                payload["max_completion_tokens"] = 10
+            else:
+                payload["response_format"] = {"type": "json_object"}
+                payload["max_tokens"] = 10
             req = urllib.request.Request(
                 url,
                 data=json.dumps(payload).encode("utf-8"),
